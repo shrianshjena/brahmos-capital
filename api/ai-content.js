@@ -25,10 +25,10 @@ const ENTRIES = {
 };
 
 const PE = {
-  HAL:38.1, BEL:47.7, MAZDOCK:31.3, COCHINSHIP:47.6, GRSE:30.5, BDL:84.6, DATAPATTNS:101.0,
-  PARAS:118.0, ZENTEC:82.2, SOLARINDS:81.4, MTAR:159.4, BHARATFORG:87.4, ASTRAMICRO:75.4, BEML:122.6,
-  APOLLOMICRO:113.7, MIDHANI:48.3, IDEAFORGE:121.0, PREMEXPLN:112.2, UNIMECH:536.4, PTCIND:1582.0, DCXINDIA:71.2,
-  DYNAMATECH:273.3, AVANTEL:152.0, AXISCADES:117.0, CYIENTDLM:101.4
+  HAL:38.0, BEL:48.0, MAZDOCK:31.8, COCHINSHIP:47.6, GRSE:31.1, BDL:84.9, DATAPATTNS:101.9,
+  PARAS:126.8, ZENTEC:82.2, SOLARINDS:80.4, MTAR:159.0, BHARATFORG:88.0, ASTRAMICRO:75.9, BEML:121.3,
+  APOLLOMICRO:115.8, MIDHANI:49.0, IDEAFORGE:129.4, PREMEXPLN:111.3, UNIMECH:533.2, PTCIND:1651.3, DCXINDIA:71.6,
+  DYNAMATECH:272.0, AVANTEL:149.6, AXISCADES:117.4, CYIENTDLM:98.3
 };
 
 async function fetchPrice(sym) {
@@ -135,10 +135,10 @@ export default async function handler(req, res) {
     : "No live headlines available.";
 
   const prompt = `Today is ${today}. NSE trades Mon–Fri, closing 15:30 IST.
-You have full knowledge of events as of 2 December 2026, including:
-- US-IRAN / OIL (SIMMERING with renewed Hormuz risk, Brent ~$95, 2 Dec): the conflict is unresolved and oil is range-bound in the mid-$90s, down ~8% on the month; Brent fell to a 3-month low ~$89 on 23 Nov as a global surplus built, then rebounded on fresh Strait of Hormuz tanker attacks (Iran says 3 tankers struck mines) and Houthi-Saudi exchanges. Bearish counterweight: ample supply (Saudi Oct 10.5M bpd most since 2022, US inventories highest since early Oct, a 2027 surplus expected); the US has stayed militarily restrained since the midterms. For India, crude near $95 (well below the ~$116 Oct peak) keeps the macro backdrop manageable; the structural domestic thesis stays intact and independent.
-- RBI (7 Oct, still in force): repo rate hiked 25bp to 5.50%, stance 'calibrated tightening' (4-2), citing oil-driven inflation and a weak monsoon; ~6% CPI peak expected Q3, rate cuts off the table, FY27 GDP 7.1%. With Brent range-bound near $95 (well below the end-Oct ~$116 spike), the pressure on the rupee/import bill/FPI flows stays contained, though the tightening stance remains.
-- INDIA MARKET & DEFENCE (2 Dec): the market has firmed, with Nifty 50 near 25,670 and crude range-bound near $95; defence has held its gains. Q2 FY27 earnings are now fully in: HAL strong (PAT ₹1,936 Cr), GRSE steady (PAT ₹172 Cr) plus a ₹32,000 Cr Next-Generation Corvette order, Solar robust, Bharat Forge sees exports bottoming, Astra/Apollo/Zen in line, while Cochin Shipyard (PAT ₹54 Cr) was the main soft spot. The RBI meets 2-4 Dec (decision 4 Dec); the DAC's ~₹2.12 lakh crore procurement clearance (late Oct) underpins the pipeline.
+You have full knowledge of events as of 4 December 2026, including:
+- US-IRAN / OIL (DIPLOMATIC STALEMATE, oil easing, Brent ~$91, 4 Dec): the conflict is unresolved but crude has kept sliding (down ~8% on the month) as Gulf exports recover to >80% of pre-war levels and a supply surplus is flagged as early as this quarter (US inventories up a 4th straight week to 422M bbl). Offset: Iran has stepped up Strait of Hormuz tanker attacks and Houthi strikes on Saudi energy infra, keeping a risk premium alive; the US stays militarily restrained since the midterms. For India, crude near $91 (well below the ~$116 Oct peak) eases the import bill/rupee; the structural domestic thesis stays intact and independent.
+- RBI (4 Dec 2026): RAISED the repo rate 50bp to 6.00% (SDF 5.75%, MSF/Bank Rate 6.25%), stance 'calibrated tightening', a hawkish surprise vs the expected hold-or-25bp after CPI rose from 5.5% (Sep) to 6.1% (Oct) on food prices; a clear majority for 50bp with one member for 25bp and one neutral; FY27 GDP 7.5%, CPI 5.3% (Q3 ~6.3%), rate cuts off the table. Lower oil eases the rupee/import bill but higher rates are a broad-market headwind; defence demand is capex/policy driven and largely rate-insensitive.
+- INDIA MARKET & DEFENCE (4 Dec): Nifty 50 near 25,700, little changed as the market digested the RBI's 50bp hike to 6.00%; crude eased to ~$91. Q2 FY27 earnings fully in: HAL strong (PAT ₹1,936 Cr), GRSE steady (PAT ₹172 Cr) plus a ₹32,000 Cr Next-Generation Corvette order, Solar robust, while Cochin Shipyard (PAT ₹54 Cr) was the main soft spot; Paras Defence jumped ~7% on 4 Dec. Defence demand stays capex/policy driven and largely rate-insensitive; the DAC's ~₹2.12 lakh crore clearance (late Oct) underpins the pipeline.
 - INDIA DEFENCE (late Sep): BEL won fresh orders ~₹648 Cr (19 Sep; IR jammers/comms/cyber/thermal/AI), CLSA Outperform ₹522, HSBC initiated Buy on HAL ₹6,350; on 23 Sep Emkay published a constructive sector note (HAL & BEL top picks, Nifty India Defence +23% in 2026). Sector recovered from its 15 Sep dip before drifting with the broad market into early Oct.
 - MACRO (16 Sep): the Fed HIKED 25bp to 3.75-4% (first hike since 2023, 12-0) citing spiralling oil-driven inflation; dot plot signals another possible in December; US 10y yield touched 5% then eased to ~4.93% as oil pulled back. Hawkish Fed + high oil pressures the rupee/FPI flows.
 - INDIA DEFENCE (volatile fortnight): 8 Sep govt gave initial approval for ~$11bn of military purchases (BSE Defence +2.1%, HAL/BEL led); 11 Sep Nifty logged its 8th straight gain, defence rallied on govt talks for six next-gen submarines (P-75I follow-on); 15 Sep defence fell sharply (Defence index -5.5% to ~9,190, Solar -14%) breaching its 2-month MA amid a broad selloff (Sensex -2,200 pts in Sept); recovered up to 5% on 17 Sep on value buying. Order-pipeline thesis intact.
@@ -156,7 +156,7 @@ You have full knowledge of events as of 2 December 2026, including:
 - ICICI Securities (8 Jun): FY27 order build-up to outpace FY26; top picks HAL, Solar Industries, Astra Microwave, BEL; Buy on PTC Industries, MIDHANI
 - India–Vietnam BrahMos export deal SIGNED 30 May 2026 (~₹60,000 Cr / $629M, Block-3); Indonesia pact in final stages — bullish for BDL, HAL, BEL, DATAPATTNS, PARAS
 - FY26 results: HAL record order book ₹2.54L Cr + ₹9,115 Cr PAT, FY27 guidance 10–12% rev growth / 30–31% EBITDA; BEL FY26 revenue ₹27,480 Cr / PAT ₹6,048 Cr / order book ₹73,882 Cr / ROE ~29%
-- US–Iran war SIMMERING with renewed Hormuz risk (2 Dec), Brent ~$95 range-bound (dipped to ~$89 on 23 Nov, down ~8% on the month) as Strait of Hormuz tanker attacks offset a building 2027 supply glut (Saudi Oct 10.5M bpd, US inventory builds); US militarily restrained since the midterms, no ceasefire; India's structural defence demand intact and independent of the oil price
+- US–Iran war a DIPLOMATIC STALEMATE with oil easing (4 Dec), Brent ~$91 (down ~8% on the month) as Gulf exports recover above 80% of pre-war levels and a supply surplus looms this quarter; offset by Iran's stepped-up Strait of Hormuz tanker attacks; US militarily restrained since the midterms, no ceasefire; India's structural defence demand intact and independent of the oil price
 - Ukraine war in year 4 — on-off ceasefire talks; continued NATO/European rearmament
 - India FY27 defence budget ₹7.85L Cr (+15.2%); defence exports crossed ₹21,000+ Cr toward ₹50,000 Cr FY29 target
 - Nifty India Defence index consolidated off its ~9,400 mid-Jun high as the war premium faded, still outperforming Nifty 50 YTD; sector P/E ~52–54, backed by record order books, record ₹1.78L Cr FY26 production and the 3 Jul DAC clearances
