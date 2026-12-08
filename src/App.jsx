@@ -37,7 +37,7 @@ const STOCKS=[
   {ticker:"MIDHANI",    name:"Mishra Dhatu Nigam",        sub:"Special Alloys · Titanium",    shares:250, buy:280,  px:388.8, day:-0.26,pe:49.0,pb:4.7, roe:8.9,mc:72,  ob:6, seed:2007,sector:"Materials"},
   {ticker:"IDEAFORGE",  name:"Ideaforge Technology",      sub:"Drones · UAV Systems",         shares:300, buy:310,  px:899.6, day:0.74,pe:129.4,pb:4.0, roe:-1.8,mc:43,  ob:3, seed:2008,sector:"Drones"},
   {ticker:"PREMEXPLN",  name:"Premier Explosives",        sub:"Explosives · Propellants",     shares:400, buy:320,  px:560.85, day:-2.41,pe:111.3,pb:10.2, roe:18.8,mc:32,  ob:4, seed:2009,sector:"Explosives"},
-  {ticker:"UNIMECH",    name:"Unimech Aerospace",         sub:"Aerospace Precision Parts",    shares:350, buy:560,  px:1902.7, day:-0.53,pe:533.2,pb:17.2, roe:3.1,mc:96,  ob:2, seed:2010,sector:"Aerospace"},
+  {ticker:"UNIMECH",    name:"Unimech Aerospace",         sub:"Aerospace Precision Parts",    shares:350, buy:560,  px:1952.0, day:2.59,pe:533.2,pb:17.2, roe:3.1,mc:96,  ob:2, seed:2010,sector:"Aerospace"},
   {ticker:"PTCIND",     name:"PTC Industries",            sub:"Precision Castings · Aero",    shares:20,  buy:9500, px:26610.0, day:-3.67,pe:1651.3,pb:30.1, roe:2.5,mc:415,  ob:3, seed:2011,sector:"Aerospace"},
   {ticker:"DCXINDIA",   name:"DCX Systems",               sub:"Cable Harness · Electronics",  shares:800, buy:150,  px:156.76, day:3.15,pe:71.6,pb:1.4, roe:2.8,mc:17,  ob:7, seed:2012,sector:"Electronics"},
   {ticker:"DYNAMATECH", name:"Dynamatic Technologies",    sub:"Aerospace Structures · UAV",   shares:30,  buy:3800, px:14454.0, day:-1.72,pe:272.0,pb:13.3, roe:7.9,mc:100,  ob:4, seed:2013,sector:"Aerospace"},
