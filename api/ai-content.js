@@ -1,8 +1,8 @@
 /**
  * AI Investment Signals + Consensus  (100% free)
  * Model: Groq openai/gpt-oss-120b with a Gemini fallback. Cached 4 hours on Vercel edge.
- * Signals are grounded: the model picks a curated FACT (or the stock's data line) per ticker and adds a
- * digit-free implication; the server composes title and detail from the fact, so no figure can be invented. Consensus comes from
+ * Signals are grounded: the model only picks a curated FACT (or the stock's data line) per ticker and rates it;
+ * the server composes title, detail and category from the fact, so the model cannot add or alter any claim. Consensus comes from
  * the curated CONSENSUS_STATIC in the client, so it is no longer generated here.
  */
 
@@ -54,24 +54,24 @@ const NAMES = {
 
 // Curated, verified facts the model may attach to a stock (refresh each review). t = tickers it applies to ("*" = any).
 const FACTS = [
-  { id:"tejas", t:["HAL"], title:"IAF Clears Tejas Mk1A Induction", text:"The IAF cleared Tejas Mk1A induction (reported 21 Dec 2026): HAL has 16 GE F404 engines and 25+ airframes ready, with a DGAQA signal-out the last step before handover. The stock hit a record ₹5,967 intraday, and management targets 16-18 Mk1A deliveries in FY27." },
-  { id:"hal_targets", t:["HAL"], title:"Brokers Lift HAL Targets After Tejas Clearance", text:"Brokers raised HAL targets after the Tejas clearance: Jefferies ₹6,800, Citi ₹6,770, Emkay ₹6,700 and CLSA ₹6,270, with JM at Add ₹5,210. The platform consensus is ₹6,125." },
-  { id:"bel_orders", t:["BEL"], title:"₹1,035 Cr of Fresh Orders Since 10 Dec", text:"BEL disclosed ₹1,035 Cr of fresh orders since 10 Dec (23 Dec), which likely already includes the ₹440 Cr MoD contract for two Shakti EW suites signed on 22 Dec. Its order book was ₹68,717 Cr at Q2 FY27." },
-  { id:"qrsam", t:["BEL","BDL","ASTRAMICRO","APOLLOMICRO"], title:"QRSAM Award Still Pending", text:"The ~₹30,000 Cr QRSAM air-defence order (BEL as lead) is still unsigned as of December 2026, with BEL citing documentation complexity. BDL, Astra Microwave and Apollo Micro are seen as beneficiaries once it is placed." },
-  { id:"tanker", t:["MAZDOCK","COCHINSHIP","GRSE","BEL","BDL","SOLARINDS"], title:"Tanker War Raises Maritime-Security Demand", text:"Iran's attacks on Gulf shipping escalated into year-end: at least eight tankers were struck on 16-17 Dec, a Qatari LNG carrier was damaged on 22 Dec, and Iran claimed mine strikes near Hormuz on 24-27 Dec (unverified). UKMTO verified about 174 Hormuz transits in 10-16 Dec, roughly 80% below pre-war levels, which raises the priority of naval, mine-countermeasure and air-defence spending." },
-  { id:"astra_ob", t:["ASTRAMICRO"], title:"Order Book Reaches ₹3,937 Cr", text:"Astra Microwave's standalone order book reached ₹3,937 Cr at 30 Sep 2026, led by the ₹2,205 Cr HAL order (31 Jul) for Uttam AESA radar hardware, executed over five years. Jefferies' target is ₹2,075." },
-  { id:"dac", t:["HAL","BEL","BDL","MAZDOCK","PARAS","APOLLOMICRO","DATAPATTNS"], title:"DAC Clearances Underpin the Order Pipeline", text:"The Defence Acquisition Council cleared about ₹2.12 lakh crore of procurement in late October 2026, after ~₹52,000 Cr on 3 Jul, sustaining a multi-year domestic order pipeline that does not depend on the oil price." },
-  { id:"p75i", t:["MAZDOCK"], title:"P-75I Submarines Await Final Clearance", text:"The ~₹70,000 Cr P-75I submarine programme, with Mazagon Dock as front-runner, was cleared by the Ministry of Finance in Jun 2026, with CCS approval the last step reported." },
-  { id:"grse_ob", t:["GRSE"], title:"₹44,846 Cr Order Book at the Lowest P/E", text:"GRSE's order book stood at ₹44,846 Cr after the NGC award (Q2 FY27 call), and at about 30x trailing earnings it is the cheapest stock in the 25-name universe." },
-  { id:"cochin_q2", t:["COCHINSHIP"], title:"Weak Q2 Earnings Momentum", text:"Cochin Shipyard reported a Q2 FY27 profit of ₹54 Cr, the weakest earnings momentum among the listed shipbuilders; Choice kept a Buy with a ₹1,565 target on 11 Nov." },
-  { id:"dp_targets", t:["DATAPATTNS"], title:"Brokers Split on Data Patterns", text:"Jefferies rates Data Patterns a Buy with a ₹5,545 target (15 Dec), while HDFC Securities raised its target to ₹4,500 (23 Dec). The platform consensus is ₹4,750." },
-  { id:"bdl_exec", t:["BDL"], title:"Execution Is the Swing Factor", text:"BDL converted just 2.2% of its order book to revenue in Q1 FY27, against Mazagon Dock's 16.2%. Its order book was ₹27,706 Cr at 31 Oct 2026, and Jefferies' target is ₹1,240." },
-  { id:"unimech_mv", t:["UNIMECH"], title:"Led the Late-December Gainers", text:"Unimech Aerospace rose 11.7% between 16 and 24 Dec, leading the platform's gainers over that stretch." },
-  { id:"cyient_mv", t:["CYIENTDLM"], title:"Strong Run Into Year-End", text:"Cyient DLM gained about 11% between 16 and 24 Dec, among the platform's top gainers." },
-  { id:"mtar_mv", t:["MTAR"], title:"Gains Into Year-End", text:"MTAR Technologies rose 6.8% between 16 and 24 Dec." },
-  { id:"dcx_lag", t:["DCXINDIA"], title:"Lagging and Loss-Making", text:"DCX Systems fell 4.8% between 16 and 24 Dec, among the laggards, and is loss-making on a trailing twelve-month basis." },
-  { id:"bforge_lag", t:["BHARATFORG"], title:"Lagged in Late December", text:"Bharat Forge fell 4.7% between 16 and 24 Dec, among the platform's laggards." },
-  { id:"macro", t:["*"], title:"Oil and Rates Cap Market Multiples", text:"Brent is back near $91 and November CPI rose to 6.17% after the RBI's 4 Dec hike to 6.00%, a headwind for broad-market multiples, while defence demand stays capex and policy driven." },
+  { id:"tejas", t:["HAL"], cat:"Gov", title:"IAF Clears Tejas Mk1A Induction", text:"The IAF cleared Tejas Mk1A induction (reported 21 Dec 2026): HAL has 16 GE F404 engines and 25+ airframes ready, with a DGAQA signal-out the last step before handover. The stock hit a record ₹5,967 intraday, and management targets 16-18 Mk1A deliveries in FY27." },
+  { id:"hal_targets", t:["HAL"], cat:"Market", title:"Brokers Lift HAL Targets After Tejas Clearance", text:"Brokers raised HAL targets after the Tejas clearance: Jefferies ₹6,800, Citi ₹6,770, Emkay ₹6,700 and CLSA ₹6,270, with JM at Add ₹5,210. The platform consensus is ₹6,125." },
+  { id:"bel_orders", t:["BEL"], cat:"Gov", title:"₹1,035 Cr of Fresh Orders Since 10 Dec", text:"BEL disclosed ₹1,035 Cr of fresh orders since 10 Dec (23 Dec), which likely already includes the ₹440 Cr MoD contract for two Shakti EW suites signed on 22 Dec. Its order book was ₹68,717 Cr at Q2 FY27." },
+  { id:"qrsam", t:["BEL","BDL","ASTRAMICRO","APOLLOMICRO"], cat:"Gov", title:"QRSAM Award Still Pending", text:"The ~₹30,000 Cr QRSAM air-defence order (BEL as lead) is still unsigned as of December 2026, with BEL citing documentation complexity. BDL, Astra Microwave and Apollo Micro are seen as beneficiaries once it is placed." },
+  { id:"tanker", t:["MAZDOCK","COCHINSHIP","GRSE","BEL","BDL","SOLARINDS"], cat:"Geo", title:"Tanker War Raises Maritime-Security Demand", text:"Iran's attacks on Gulf shipping escalated into year-end: at least eight tankers were struck on 16-17 Dec, a Qatari LNG carrier was damaged on 22 Dec, and Iran claimed mine strikes near Hormuz on 24-27 Dec (unverified). UKMTO verified about 174 Hormuz transits in 10-16 Dec, roughly 80% below pre-war levels, which raises the priority of naval, mine-countermeasure and air-defence spending." },
+  { id:"astra_ob", t:["ASTRAMICRO"], cat:"Gov", title:"Order Book Reaches ₹3,937 Cr", text:"Astra Microwave's standalone order book reached ₹3,937 Cr at 30 Sep 2026, led by the ₹2,205 Cr HAL order (31 Jul) for Uttam AESA radar hardware, executed over five years. Jefferies' target is ₹2,075." },
+  { id:"dac", t:["HAL","BEL","BDL","MAZDOCK","PARAS","APOLLOMICRO","DATAPATTNS"], cat:"Gov", title:"DAC Clearances Underpin the Order Pipeline", text:"The Defence Acquisition Council cleared about ₹2.12 lakh crore of procurement in late October 2026, after ~₹52,000 Cr on 3 Jul, sustaining a multi-year domestic order pipeline that does not depend on the oil price." },
+  { id:"p75i", t:["MAZDOCK"], cat:"Gov", title:"P-75I Submarines Await Final Clearance", text:"The ~₹70,000 Cr P-75I submarine programme, with Mazagon Dock as front-runner, was cleared by the Ministry of Finance in Jun 2026, with CCS approval the last step reported." },
+  { id:"grse_ob", t:["GRSE"], cat:"Market", title:"₹44,846 Cr Order Book at the Lowest P/E", text:"GRSE's order book stood at ₹44,846 Cr after the NGC award (Q2 FY27 call), and at about 30x trailing earnings it is the cheapest stock in the 25-name universe." },
+  { id:"cochin_q2", t:["COCHINSHIP"], cat:"Market", title:"Weak Q2 Earnings Momentum", text:"Cochin Shipyard reported a Q2 FY27 profit of ₹54 Cr, the weakest earnings momentum among the listed shipbuilders; Choice kept a Buy with a ₹1,565 target on 11 Nov." },
+  { id:"dp_targets", t:["DATAPATTNS"], cat:"Market", title:"Brokers Split on Data Patterns", text:"Jefferies rates Data Patterns a Buy with a ₹5,545 target (15 Dec), while HDFC Securities raised its target to ₹4,500 (23 Dec). The platform consensus is ₹4,750." },
+  { id:"bdl_exec", t:["BDL"], cat:"Market", title:"Execution Is the Swing Factor", text:"BDL converted just 2.2% of its order book to revenue in Q1 FY27, against Mazagon Dock's 16.2%. Its order book was ₹27,706 Cr at 31 Oct 2026, and Jefferies' target is ₹1,240." },
+  { id:"unimech_mv", t:["UNIMECH"], cat:"Market", title:"Led the Late-December Gainers", text:"Unimech Aerospace rose 11.7% between 16 and 24 Dec, leading the platform's gainers over that stretch." },
+  { id:"cyient_mv", t:["CYIENTDLM"], cat:"Market", title:"Strong Run Into Year-End", text:"Cyient DLM gained about 11% between 16 and 24 Dec, among the platform's top gainers." },
+  { id:"mtar_mv", t:["MTAR"], cat:"Market", title:"Gains Into Year-End", text:"MTAR Technologies rose 6.8% between 16 and 24 Dec." },
+  { id:"dcx_lag", t:["DCXINDIA"], cat:"Market", title:"Lagging and Loss-Making", text:"DCX Systems fell 4.8% between 16 and 24 Dec, among the laggards, and is loss-making on a trailing twelve-month basis." },
+  { id:"bforge_lag", t:["BHARATFORG"], cat:"Market", title:"Lagged in Late December", text:"Bharat Forge fell 4.7% between 16 and 24 Dec, among the platform's laggards." },
+  { id:"macro", t:["*"], cat:"Geo", title:"Oil and Rates Cap Market Multiples", text:"Brent is back near $91 and November CPI rose to 6.17% after the RBI's 4 Dec hike to 6.00%, a headwind for broad-market multiples, while defence demand stays capex and policy driven." },
 ];
 
 const SIG_TYPES = ["STRONG BUY","BUY","HOLD","REDUCE","WATCH"];
@@ -89,17 +89,14 @@ function checkSignal(s, px, today, used) {
     const f = FACTS.find(x => x.id === fid);
     if (!f || !(f.t.includes(t) || f.t.includes("*")) || used.has(fid)) return null;
     used.add(fid);
-    base = { title: f.title, detail: f.text };
+    base = { title: f.title, detail: f.text, cat: f.cat };
   }
-  // The model's own sentence may add interpretation only: any digit in it drops the sentence (not the signal).
-  let why = String(s.why || "").replace(/\s+/g, " ").trim();
-  if (/\d/.test(why) || why.length > 220 || !why) why = "";
   const up = (TGT[t] - px) / px;
   let ty = String(s.type || "").toUpperCase(); if (!SIG_TYPES.includes(ty)) ty = "WATCH";
   if (up < 0 && (ty === "BUY" || ty === "STRONG BUY")) ty = "HOLD";   // never BUY against a below-price consensus
-  return { id: 0, ticker: t, type: fid === "data" ? base.type : ty, cat: ["Gov","Geo","Market"].includes(s.cat) ? s.cat : "Market",
+  return { id: 0, ticker: t, type: fid === "data" ? base.type : ty, cat: base.cat || "Market",
     conf: Math.max(40, Math.min(90, Math.round(Number(s.conf) || 60))), date: today,
-    title: base.title, detail: why ? `${base.detail} ${why}` : base.detail };
+    title: base.title, detail: base.detail };
 }
 
 // A signal built only from platform data, used to pad the panel when too few AI signals survive the check.
@@ -216,7 +213,7 @@ export default async function handler(req, res) {
     ? headlines.map((h,i) => `${i+1}. ${h}`).join("\n")
     : "No live headlines available.";
 
-  const factLines = FACTS.map(f => `[${f.id}] (${f.t.join(",")}) ${f.text}`).join("\n");
+  const factLines = FACTS.map(f => `[${f.id}] (${f.t.join(",")}) ${f.title}: ${f.text}`).join("\n");
   const prompt = `Today is ${today}. NSE trades Mon-Fri, closing 15:30 IST. Background as of 27 December 2026:
 - US-IRAN / OIL (tanker war escalating into year-end, Brent ~$91, 27 Dec): Iran has sharply stepped up attacks on Gulf shipping (at least eight tankers struck in a single day on 16-17 Dec, the most since the war began; further hits off Iraq, the UAE and Oman through Christmas, a Qatari LNG carrier damaged 22 Dec, near-daily Iranian claims of mine strikes near Hormuz on 24-27 Dec, none independently verified) to pressure the US naval blockade (175 vessels redirected since July per CENTCOM); UKMTO verified ~174 Hormuz transits in 10-16 Dec, ~80% below pre-war. Brent rebounded from a 4-month low near $84 (15 Dec) to $93.90 (22 Dec), then fell 3.5% after Trump said on 22 Dec there was no immediate plan for further US military action, settling ~$90.80 on 24 Dec; Tehran says no serious ceasefire talks are under way ('neither war nor peace'). For India, crude back near $91 adds some import-bill/rupee pressure; the structural domestic thesis stays intact and independent.
 - RBI (4 Dec 2026): RAISED the repo rate 50bp to 6.00% (SDF 5.75%, MSF/Bank Rate 6.25%), stance 'calibrated tightening', a hawkish surprise vs the expected hold-or-25bp after CPI rose from 5.5% (Sep) to 6.1% (Oct) on food prices; a clear majority for 50bp with one member for 25bp and one neutral; FY27 GDP 7.5%, CPI 5.3% (Q3 ~6.3%), rate cuts off the table. November CPI (released 14 Dec) rose further to 6.17% (food 9.04%), above the 6% upper tolerance band; next review in February, December CPI due 12 Jan. Firmer oil and higher rates are a broad-market headwind; defence demand is capex/policy driven and largely rate-insensitive.
@@ -231,14 +228,13 @@ ${stockLines}
 RECENT NEWS (context only):
 ${headlineStr}
 
-Choose 8-10 investment signals for different stocks. For each, pick ONE fact id that applies to that ticker (or "data" for its valuation line), rate it, and add one short sentence on what it means for that stock. Return ONLY this JSON (angle brackets are placeholders):
-{"signals":[{"ticker":"<ticker>","fact":"<fact id or data>","type":"<STRONG BUY|BUY|HOLD|REDUCE|WATCH>","cat":"<Gov|Geo|Market>","conf":<40-90>,"why":"<one sentence, no digits>"}]}
+Choose 8-10 investment signals for different stocks. For each, pick ONE fact id that applies to that ticker (or "data" for its valuation line) and rate it. The server shows the fact text itself, so do not write any text. Return ONLY this JSON (angle brackets are placeholders):
+{"signals":[{"ticker":"<ticker>","fact":"<fact id or data>","type":"<STRONG BUY|BUY|HOLD|REDUCE|WATCH>","conf":<40-90>}]}
 
 Rules:
 - Use each fact id at most once ("data" may repeat). The fact's tickers list must include the ticker.
-- why: interpretation only, at most 25 words, no digits, no new events, orders or figures. The server shows the fact text itself.
-- type: weigh the fact with the stock's consensus upside; a target below the price means HOLD, REDUCE or WATCH, never BUY.
-- cat: Gov = orders and policy, Geo = geopolitics, Market = valuation, results and price moves.
+- Prefer the newest and most material facts; use "data" for stocks without a fact.
+- type: weigh the fact with the stock's consensus upside in PORTFOLIO DATA; a target below the price means HOLD, REDUCE or WATCH, never BUY. conf: how strongly the evidence supports the type.
 - Return ONLY the JSON. No markdown fences. No text before or after.`;
 
   try {
