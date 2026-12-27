@@ -75,6 +75,20 @@ HEADERS = random.choice(HEADERS_LIST)
 # path to fall back to per-ticker /v8/chart calls that hit 429 rate limits and
 # left tickers on a stale prior-session close. Spark works from those runners.
 # Symbols are chunked (a 25-symbol URL 400s) into batches of 8.
+def bar_closes(resp: dict) -> list:
+    """Non-null daily-bar closes from a spark/chart response element, oldest first.
+
+    For NSE symbols the daily bar's close is the exchange's OFFICIAL closing price,
+    whereas meta.regularMarketPrice can stay frozen at the 15:30 last-traded price
+    (seen 24 Dec 2026: GRSE bar ₹2,156 vs LTP ₹2,140; Paras ₹1,577 vs ₹1,583).
+    Static px must carry the official close, so callers prefer these values."""
+    try:
+        closes = resp["indicators"]["quote"][0]["close"] or []
+    except (KeyError, IndexError, TypeError):
+        return []
+    return [float(c) for c in closes if c is not None]
+
+
 def fetch_spark_quotes() -> dict:
     """Return {ticker: {px, day, ts}} via the crumb-free spark endpoint.
 
@@ -98,11 +112,13 @@ def fetch_spark_quotes() -> dict:
                 data = json.loads(urllib.request.urlopen(req, timeout=15).read())
                 for r in data.get("spark", {}).get("result", []):
                     try:
-                        meta = r["response"][0]["meta"]
+                        resp = r["response"][0]
+                        meta = resp["meta"]
                     except (KeyError, IndexError):
                         continue
                     t = rev.get(r.get("symbol"))
-                    px = meta.get("regularMarketPrice")
+                    bars = bar_closes(resp)
+                    px = bars[-1] if bars else meta.get("regularMarketPrice")
                     pc = meta.get("chartPreviousClose") or meta.get("previousClose")
                     if not t or not px:
                         continue
@@ -207,8 +223,13 @@ def fetch_price(ticker: str, symbol: str, retries: int = 3) -> dict | None:
                 if not result:
                     continue
                 meta = result[0].get("meta", {})
-                px = meta.get("regularMarketPrice")
-                prev = meta.get("chartPreviousClose") or meta.get("regularMarketPreviousClose") or 0
+                bars = bar_closes(result[0])
+                px = bars[-1] if bars else meta.get("regularMarketPrice")
+                # With range=2d, chartPreviousClose is the close BEFORE the 2-day window
+                # (two sessions back), which overstated `day`; the prior bar's close is
+                # the true previous session close.
+                prev = (bars[-2] if len(bars) >= 2 else
+                        meta.get("regularMarketPreviousClose") or meta.get("chartPreviousClose") or 0)
                 if not px:
                     continue
                 day = round(((px - prev) / prev) * 100, 2) if prev else 0.0
@@ -284,6 +305,23 @@ def patch_geo_event_date(code: str, date_range: str) -> str:
         code,
         count=1,
     )
+
+
+# NSE closes at 15:30 IST; the official closing price settles shortly after.
+NSE_CLOSE_SETTLED = (15, 45)
+
+
+def session_is_live(session_ts: int, now_ist: datetime) -> bool:
+    """True when the newest quote belongs to TODAY's session and that session has not
+    yet produced a settled close, i.e. this run is executing during market hours.
+    A quote stamped with an earlier session (pre-open, or a stale cached quote) is a
+    completed close and is safe to write."""
+    if not session_ts:
+        return False
+    sess_day = datetime.fromtimestamp(session_ts, now_ist.tzinfo).date()
+    cutoff = now_ist.replace(hour=NSE_CLOSE_SETTLED[0], minute=NSE_CLOSE_SETTLED[1],
+                             second=0, microsecond=0)
+    return sess_day == now_ist.date() and now_ist < cutoff
 
 
 # ── Main ──────────────────────────────────────────────────────────────────────
@@ -440,6 +478,18 @@ def main():
                 fh.write(f"SESSION_DATE={date_str}\n")
         except OSError:
             pass
+
+    # 1d. Live-session guard. GitHub often fires this job hours late; a run that lands
+    # while NSE is still trading (seen 1 Dec and 11 Dec 2026, ~14:45-15:15 IST) would
+    # write an intraday snapshot into STOCKS labelled as that session's close. Static
+    # px must only ever hold completed-session closes, so leave App.jsx untouched (the
+    # workflow then finds no diff and skips the commit) and let the post-close backup
+    # run or the next day's run record the settled close.
+    now_ist = datetime.now(ist)
+    if session_is_live(session_ts, now_ist):
+        print(f"\nⓘ  Session {date_str} is still trading ({now_ist:%H:%M} IST): skipping the "
+              "intraday patch; a post-close run will record the settled close.")
+        return
 
     # 2. Read App.jsx
     with open(APP_JSX, "r", encoding="utf-8") as f:
