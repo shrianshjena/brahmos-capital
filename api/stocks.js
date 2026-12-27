@@ -34,18 +34,47 @@ const HEADERS = {
   "Referer": "https://finance.yahoo.com/",
 };
 
+// IST calendar-day index of a unix timestamp (seconds).
+const istDay = (t) => Math.floor((t + 19800) / 86400);
+
+// Choose the price to show from a Yahoo v8 chart result.
+// While NSE is trading, regularMarketPrice is the live quote. Once the session is
+// over, the daily bar's close is the exchange's OFFICIAL closing price, whereas
+// regularMarketPrice can stay frozen at the 15:30 last trade (24 Dec 2026: GRSE
+// official close ₹2,156 vs LTP ₹2,140, and 16 of 25 names differed). The day change
+// is measured against the previous session's bar close.
+export function pickPrice(result, nowSec = Date.now() / 1000) {
+  const meta = result?.meta;
+  if (!meta) return null;
+  const ts = result.timestamp || [];
+  const cl = result.indicators?.quote?.[0]?.close || [];
+  const bars = ts.map((t, i) => [t, cl[i]]).filter(([, c]) => c != null);
+  const reg = meta.currentTradingPeriod?.regular;
+  const live = !!reg && nowSec >= reg.start && nowSec < reg.end;
+  const rmp = meta.regularMarketPrice;
+  const last = bars[bars.length - 1];
+  let px, prev;
+  if (last && istDay(last[0]) === istDay(meta.regularMarketTime || last[0])) {
+    px = live ? rmp : last[1];
+    prev = bars.length >= 2 ? bars[bars.length - 2][1] : (meta.chartPreviousClose || meta.previousClose);
+  } else {
+    // No bar yet for the session that the quote belongs to (first minutes of trading).
+    px = rmp;
+    prev = last ? last[1] : (meta.chartPreviousClose || meta.previousClose);
+  }
+  if (!px) return null;
+  const day = prev ? +(((px - prev) / prev) * 100).toFixed(2) : 0;
+  return { px: +Number(px).toFixed(2), day };
+}
+
 async function fetchOne(ticker, yfSymbol) {
   try {
-    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${yfSymbol}?interval=1d&range=2d`;
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${yfSymbol}?interval=1d&range=5d`;
     const res = await fetch(url, { headers: HEADERS });
     if (!res.ok) return null;
     const data = await res.json();
-    const meta = data?.chart?.result?.[0]?.meta;
-    if (!meta) return null;
-    const px = meta.regularMarketPrice;
-    const prev = meta.chartPreviousClose || meta.previousClose;
-    const day = prev ? +( ((px - prev) / prev) * 100 ).toFixed(2) : 0;
-    return { ticker, px: +px.toFixed(2), day };
+    const picked = pickPrice(data?.chart?.result?.[0]);
+    return picked ? { ticker, ...picked } : null;
   } catch {
     return null;
   }
