@@ -57,7 +57,8 @@ const STOCKS=[
 const TOTVAL=STOCKS.reduce((a,s)=>a+s.mktVal,0);
 const TOTCOST=STOCKS.reduce((a,s)=>a+s.cost,0);
 const TOTRET=((TOTVAL-TOTCOST)/TOTCOST)*100;
-const BENCH=19.0; const ALPHA=TOTRET-BENCH;
+// Nifty India Defence (MODEFENCE ETF) from the March 2025 open to the 1 Jan 2027 close; the live figure comes from /api/history.
+const BENCH=82.0; const ALPHA=TOTRET-BENCH;
 STOCKS.forEach(s=>{s.wt=(s.mktVal/TOTVAL)*100;});
 const SECT_PE_AVG=52;
 
@@ -305,7 +306,8 @@ const NEWS=[
    source:"BEL Quarterly Results"},
 ];
 
-const PCHART=[{d:"Mar '25",p:100,b:100},{d:"Apr",p:96,b:97},{d:"May",p:104,b:100},{d:"Jun",p:111,b:103},{d:"Jul",p:117,b:107},{d:"Aug",p:113,b:105},{d:"Sep",p:120,b:108},{d:"Oct",p:126,b:111},{d:"Nov",p:132,b:114},{d:"Dec",p:135,b:116},{d:"Jan '26",p:129,b:113},{d:"Feb",p:125,b:112},{d:"Mar",p:138,b:119}];
+// Fallback for /api/history: month-end closes from 1 Mar 2025 (=100) to the 1 Jan 2027 close, value-weighted; benchmark MODEFENCE (Nifty India Defence ETF).
+const PCHART=[{d:"Start",p:100.0,b:100.0},{d:"Mar '25",p:122.5,b:122.4},{d:"Apr",p:130.6,b:134.7},{d:"May",p:164.7,b:163.9},{d:"Jun",p:169.1,b:168.0},{d:"Jul",p:147.9,b:147.2},{d:"Aug",p:144.1,b:140.5},{d:"Sep",p:154.8,b:148.7},{d:"Oct",p:160.2,b:153.7},{d:"Nov",p:154.0,b:151.7},{d:"Dec",p:150.3,b:146.4},{d:"Jan '26",p:151.6,b:154.8},{d:"Feb",p:150.7,b:154.0},{d:"Mar",p:132.1,b:135.5},{d:"Apr",p:176.7,b:169.8},{d:"May",p:183.6,b:172.3},{d:"Jun",p:194.5,b:180.5},{d:"Jul",p:187.4,b:176.4},{d:"Aug",p:201.8,b:183.8},{d:"Sep",p:206.0,b:175.6},{d:"Oct",p:187.4,b:164.2},{d:"Nov",p:206.3,b:179.4},{d:"Dec",p:208.4,b:179.0},{d:"Jan '27",p:208.1,b:182.0}];
 const pct=v=>`${v>=0?"+":""}${v.toFixed(2)}%`;
 const inr=v=>`₹${(v/100000).toFixed(2)}L`;
 const money=v=>`₹${v.toLocaleString("en-IN",{maximumFractionDigits:2})}`;
@@ -701,7 +703,7 @@ function PortfolioView({onAskAI,stocks,histData,histStatus,signals,aiStatus}){
       {/* Chart */}
       <div style={{background:A.card,borderRadius:16,padding:"22px 24px",border:`1px solid ${A.sepLight}`}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
-          <div><p style={{fontSize:13,fontWeight:600,color:A.t1,marginBottom:3}}>Portfolio vs Nifty India Defence</p><p style={{fontSize:12,color:A.t3}}>Normalised to 100 · Mar 2025 – {new Date().toLocaleDateString('en-IN',{month:'short',year:'numeric'})}</p></div>
+          <div><p style={{fontSize:13,fontWeight:600,color:A.t1,marginBottom:3}}>Portfolio vs Nifty India Defence</p><p style={{fontSize:12,color:A.t3}}>Both = 100 at purchase (start of Mar 2025) · month-end closes · value-weighted</p></div>
           <div style={{display:"flex",gap:20}}>{[{l:"Portfolio",c:A.blue},{l:"Nifty Defence",c:A.green}].map(({l,c})=>(<div key={l} style={{display:"flex",alignItems:"center",gap:7}}><span style={{width:20,height:2,background:c,borderRadius:1,display:"inline-block"}}/><span style={{fontSize:12,color:A.t2}}>{l}</span></div>))}</div>
         </div>
         <ResponsiveContainer width="100%" height={190}>
@@ -1412,7 +1414,8 @@ export default function BrahmosCapital(){
   const totVal=stocks.reduce((a,s)=>a+s.mktVal,0);
   const totCost=stocks.reduce((a,s)=>a+s.cost,0);
   const totRet=((totVal-totCost)/totCost)*100;
-  const alpha=totRet-BENCH;
+  const benchRet=(histData&&histData.length>1&&Number.isFinite(histData[histData.length-1].b))?histData[histData.length-1].b-100:BENCH;
+  const alpha=totRet-benchRet;
   const allItems=NAV_GROUPS.flatMap(g=>g.items);
   const currentLabel=allItems.find(i=>i.id===tab)?.label||"";
   return(
@@ -1551,7 +1554,7 @@ export default function BrahmosCapital(){
         {tab==="portfolio"&&<div className="kpi-grid" style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:14,padding:"14px 28px",flexShrink:0,borderBottom:`1px solid ${A.sep}`,background:A.bg2}}>
           <KpiCard label="TOTAL VALUE"        value={inr(totVal)}   sub={"Cost basis "+inr(totCost)+" · Mar 2025"} positive={null}/>
           <KpiCard label="TOTAL RETURN"       value={pct(totRet)}   sub={inr(totVal-totCost)+" unrealised gain"} positive={totRet>=0}/>
-          <KpiCard label="ALPHA VS NIFTY DEF" value={pct(alpha)}    sub={"Nifty Defence YTD +"+BENCH.toFixed(1)+"%"} positive={alpha>=0}/>
+          <KpiCard label="ALPHA VS NIFTY DEF" value={pct(alpha)}    sub={"Nifty Defence since Mar 2025 "+(benchRet>=0?"+":"")+benchRet.toFixed(1)+"%"} positive={alpha>=0}/>
           <KpiCard label="PORTFOLIO STOCKS"   value="25"            sub="9 core + 16 extended positions" positive={null}/>
         </div>}
         <div ref={scrollRef} style={{flex:1,overflowY:"auto"}}>
