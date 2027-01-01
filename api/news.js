@@ -100,8 +100,18 @@ function isStockPageEntry(title) {
   // Catches short (≤4 words) titles that are just a company name with no news action
   const words = t.split(/\s+/);
   if (words.length <= 4 && /(?:Ltd\.|Limited|Corp\.|Electronics|Industries|Systems|Technologies|Shipyard|Dynamics|Aeronautics|Defence|Forge|Aerospace)/.test(t)) return true;
+  // Live quote pages re-dated daily by Google News: "X Share Price, X Stock Price ...", "X Share Price - Live NSE: ...", "... Stock Price & Chart"
+  if (/share price\s*,.*stock price/i.test(t) || /share price\s*[-–:|]\s*live\b/i.test(t) || /stock price\s*(?:&|and)\s*chart/i.test(t) || /\blive (?:nse|bse)\b/i.test(t)) return true;
   return false;
 }
+
+// Old stories that Google News re-indexes with a fresh date (the RSS pubDate is not the event date).
+// Extend this list when a review spots one; each entry notes the real date.
+const REINDEXED_OLD = [
+  /(?<![\d,.])810\s*(?:cr|crore)\b.*\bBDL\b|\bBDL\b.*(?<![\d,.])810\s*(?:cr|crore)\b/i,                        // MoD-BDL ₹810 Cr SAT contract, 23 Sep 2026
+  /(?<![\d,.])661(?:\.50?)?\s*(?:cr|crore)\b.*brahmos|brahmos.*(?<![\d,.])661(?:\.50?)?\s*(?:cr|crore)\b/i,       // BrahMos fire-control ₹661.5 Cr, 6 Oct 2026
+];
+const isReindexedOld = title => REINDEXED_OLD.some(r => r.test(title));
 
 function isDefenceRelevant(text) {
   const lower = text.toLowerCase();
@@ -239,6 +249,7 @@ export default async function handler(req) {
       if (!isDefenceRelevant(combined)) continue;
       // Reject bare company-name entries (stock ticker pages, not real news)
       if (isStockPageEntry(item.title)) continue;
+      if (isReindexedOld(item.title)) continue;
       const finalCat = inferCat(combined, cat);
       allArticles.push({
         id: `live_${allArticles.length}`,
