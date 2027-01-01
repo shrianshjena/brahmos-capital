@@ -28,7 +28,7 @@ const ENTRIES = {
 
 const PE = {
   HAL:37.5, BEL:46.2, MAZDOCK:30.6, COCHINSHIP:43.8, GRSE:29.4, BDL:80.0, DATAPATTNS:116.3,
-  PARAS:114.4, ZENTEC:77.7, SOLARINDS:81.5, MTAR:159.6, BHARATFORG:89.4, ASTRAMICRO:83.6, BEML:129.4,
+  PARAS:114.4, ZENTEC:77.7, SOLARINDS:81.5, MTAR:113.2, BHARATFORG:89.4, ASTRAMICRO:83.6, BEML:129.4,
   APOLLOMICRO:107.6, MIDHANI:48.4, IDEAFORGE:134.0, PREMEXPLN:108.9, UNIMECH:113.4, PTCIND:284.1, DCXINDIA:null,
   DYNAMATECH:132.6, AVANTEL:127.1, AXISCADES:128.6, CYIENTDLM:61.7
 };
@@ -74,7 +74,7 @@ const FACTS = [
   { id:"solar_export", t:["SOLARINDS"], cat:"Gov", tone:"pos", title:"₹3,400 Cr of Defence Export Orders", text:"Solar Industries and a subsidiary won defence export orders worth about ₹3,400 Cr from international customers on 29 December, to be executed over five years; the customers and products were not disclosed. Earlier 2026 export awards were ₹830 Cr (January) and ₹1,076 Cr (May)." },
   { id:"premier_order", t:["PREMEXPLN"], cat:"Gov", tone:"pos", title:"₹375 Cr MoD Countermeasures Order", text:"Premier Explosives received Ministry of Defence orders worth ₹374.84 Cr (including GST) for countermeasures on 28 December, to be delivered within 12 months, equal to about 23% of its ₹1,642 Cr October order book." },
   { id:"solar_mv", t:["SOLARINDS"], cat:"Market", title:"Rating Trimmed After the Rally", text:"Solar Industries rose 4.9% between 24 December and 1 January to ₹20,400. Aditya Birla Money has cut it to Add with a ₹22,100 target (cited 30 December), while Antique's 9 December target is ₹24,418; the S&P Global median target across 17 analysts is ₹23,000." },
-  { id:"mtar_targets", t:["MTAR"], cat:"Market", tone:"pos", title:"Every Named Broker Rates It Buy", text:"All six brokers with a named call on MTAR rate it Buy: JM kept ₹9,375 on 2 December, Motilal Oswal has ₹9,000 (26 Nov) and ARETE ₹7,090 (16 Nov), with Philip Capital, Asit C Mehta and Arihant between ₹8,125 and ₹9,639. Their median target is about ₹8,970, although the stock trades near 160x trailing earnings." },
+  { id:"mtar_targets", t:["MTAR"], cat:"Market", tone:"pos", title:"Every Named Broker Rates It Buy", text:"All six brokers with a named call on MTAR rate it Buy: JM kept ₹9,375 on 2 December, Motilal Oswal has ₹9,000 (26 Nov) and ARETE ₹7,090 (16 Nov), with Philip Capital, Asit C Mehta and Arihant between ₹8,125 and ₹9,639. Their median target is about ₹8,970, although the stock trades at about 113x trailing earnings." },
   { id:"axiscades_cov", t:["AXISCADES"], cat:"Market", title:"Thin Coverage, Bullish Named Calls", text:"Few brokers cover Axiscades: Elara (Buy, ₹2,500) and Arihant Capital (Buy, ₹2,353) were cited on 30 December, while TipRanks shows one Hold at ₹1,387. The stock trades at about 129x trailing earnings." },
   { id:"axiscades_mv", t:["AXISCADES"], cat:"Market", title:"Jumps Into Year-End", text:"Axiscades rose 5.4% between 24 December and 1 January, including a 9.4% jump on 30 December." },
   { id:"ideaforge_mv", t:["IDEAFORGE"], cat:"Market", tone:"neg", title:"Falls 11% in the Year-End Week", text:"ideaForge fell 11.3% between 24 December and 1 January, including about 9% on 28 December, with no company-specific catalyst disclosed." },
