@@ -115,6 +115,12 @@ const REINDEXED_OLD = [
 ];
 const isReindexedOld = title => REINDEXED_OLD.some(r => r.test(title));
 
+// Source quality. War coverage attracts unverified aggregators and OSINT accounts; drop the ones
+// seen in the feed, and within a day list established outlets first.
+const SOURCE_BLOCK = /clashreport|globaloilshock|nacionale|observer post|big news network/i;
+const SOURCE_TIER1 = /reuters|bbc|afp|associated press|\bap\b|al jazeera|bloomberg|cnbc|guardian|dw\.com|south china morning post|financial times|wall street journal|indian express|the hindu|businessline|economic times|business standard|livemint|mint|moneycontrol|financial express|ndtv|times of india|india today|press information bureau|news on air|dd india/i;
+const sourceRank = s => SOURCE_TIER1.test(s || "") ? 0 : 1;
+
 function isDefenceRelevant(text) {
   const lower = text.toLowerCase();
 
@@ -256,6 +262,7 @@ export default async function handler(req) {
       // Reject bare company-name entries (stock ticker pages, not real news)
       if (isStockPageEntry(item.title)) continue;
       if (isReindexedOld(item.title)) continue;
+      if (SOURCE_BLOCK.test(item.source || source)) continue;
       const finalCat = inferCat(combined, cat);
       allArticles.push({
         id: `live_${allArticles.length}`,
@@ -282,16 +289,16 @@ export default async function handler(req) {
   allArticles.length = 0;
   allArticles.push(...recentOnly);
 
-  // Sort: newest day first; within same day, Livemint articles appear before other sources;
+  // Sort: newest day first; within the same day, established outlets before other sources;
   // within same source, newest timestamp first.
   const DAY_MS = 24 * 60 * 60 * 1000;
   allArticles.sort((a, b) => {
     const aDay = Math.floor(a.rawDate / DAY_MS);
     const bDay = Math.floor(b.rawDate / DAY_MS);
     if (aDay !== bDay) return bDay - aDay;                       // newer day first
-    const aLM = a.source === "Livemint" ? 0 : 1;
-    const bLM = b.source === "Livemint" ? 0 : 1;
-    if (aLM !== bLM) return aLM - bLM;                          // Livemint first within day
+    const aLM = sourceRank(a.source);
+    const bLM = sourceRank(b.source);
+    if (aLM !== bLM) return aLM - bLM;                          // established outlets first within a day
     return b.rawDate - a.rawDate;                                // newest timestamp within source
   });
   const seen = new Set();

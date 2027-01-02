@@ -129,6 +129,7 @@ Rules:
 - score: 1-10 impact on Indian defence stocks
 - tickers from: HAL,BEL,MAZDOCK,COCHINSHIP,GRSE,BDL,DATAPATTNS,PARAS,ZENTEC,SOLARINDS,MTAR,BHARATFORG,ASTRAMICRO,BEML,APOLLOMICRO,MIDHANI,IDEAFORGE,PREMEXPLN,UNIMECH,PTCIND,DCXINDIA,DYNAMATECH,AVANTEL,AXISCADES,CYIENTDLM,SECTOR
 - Include a mix: active conflicts, India policy/budget, export deals, tech programmes
+- Accuracy: use only facts given above or in the headlines. Do not invent contract values, technologies or dates. Deliveries convert an order book into revenue; they do not add to it. Label any claim the list marks as unconfirmed as unconfirmed.
 - Return ONLY the JSON array. Nothing else.`;
 
   try {

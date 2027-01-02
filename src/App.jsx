@@ -1302,6 +1302,15 @@ Sources: Google News, Economic Times, Business Standard, BSE Filings, Moneycontr
 const GEO_MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
 // Latest "D Mon YYYY" or "Mon YYYY" in a card date ("28 Feb – 21 Apr 2026" sorts as 21 Apr); undated cards sort last.
 const geoTime=e=>{const m=[...String(e.date||"").matchAll(/(?:(\d{1,2})\s+)?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{4})/g)].pop();return m?Date.UTC(+m[3],GEO_MON[m[2]],m[1]?+m[1]:1):0;};
+// Reviewed cards lead. AI cards (from /api/ai-geo) are added only when they cover something the
+// reviewed set does not, and are badged: their wording is generated, not checked.
+const geoWords=t=>String(t||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>3);
+function geoMerged(aiCards,reviewed){
+  const curated=[...reviewed];
+  const seen=curated.map(c=>new Set(geoWords(c.title)));
+  const extras=(aiCards||[]).filter(e=>{const w=geoWords(e.title);return w.length&&!seen.some(S=>{const hit=w.filter(x=>S.has(x)).length;return hit>=3||hit/w.length>=0.5;});}).map((e,i)=>({...e,id:"ai"+i,ai:true,tickers:e.tickers||[]}));
+  return [...curated,...extras].sort((a,b)=>geoTime(b)-geoTime(a));
+}
 function GeoView({geoCards,geoAiStatus}){
   const [liveGeo,setLiveGeo]=useState([]);
   const [geoStatus,setGeoStatus]=useState("loading");
@@ -1437,12 +1446,13 @@ function GeoView({geoCards,geoAiStatus}){
         </div>
       )}
       <div className="geo-card-grid" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
-        {(geoCards||[...GEO_STATIC].sort((a,b)=>geoTime(b)-geoTime(a))).map(e=>(<div key={e.id} style={{background:A.card,border:"1px solid "+(e.hot?"rgba(255,69,58,0.3)":A.sepLight),borderRadius:16,padding:22,position:"relative",overflow:"hidden"}}>
+        {geoMerged(geoCards,GEO_STATIC).map(e=>(<div key={e.id} style={{background:A.card,border:"1px solid "+(e.hot?"rgba(255,69,58,0.3)":A.sepLight),borderRadius:16,padding:22,position:"relative",overflow:"hidden"}}>
           <div style={{position:"absolute",top:0,left:0,right:0,height:2,background:"linear-gradient(90deg,"+e.color+",transparent)"}}/>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12}}>
             <div style={{flex:1,paddingRight:16}}>
               <div style={{display:"flex",gap:7,marginBottom:8,flexWrap:"wrap"}}>
                 {e.hot&&<span style={{background:"rgba(255,69,58,0.18)",color:A.red,border:"1px solid rgba(255,69,58,0.4)",borderRadius:5,fontSize:9,fontWeight:700,padding:"2px 7px"}}>ACTIVE</span>}
+                {e.ai&&<span title="Auto-generated from live headlines; the wording has not been reviewed" style={{background:"rgba(191,90,242,0.15)",color:A.purple,border:"1px solid rgba(191,90,242,0.4)",borderRadius:5,fontSize:9,fontWeight:700,padding:"2px 7px"}}>AI DIGEST · UNREVIEWED</span>}
                 <span style={{background:e.color+"22",color:e.color,borderRadius:5,fontSize:10,fontWeight:700,padding:"2px 8px"}}>{e.impact}</span>
                 <span style={{fontSize:11,color:A.t4}}>{e.region}</span>
               </div>
