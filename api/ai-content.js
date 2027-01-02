@@ -52,6 +52,9 @@ const NAMES = {
   CYIENTDLM:["Cyient DLM","Cyient","CYIENTDLM"],
 };
 
+// The review's lead geopolitical fact; the panel always carries one signal from it (see handler).
+const LEAD_GEO = { fact: "iran_strikes", tickers: ["BEL","BDL","ASTRAMICRO","DATAPATTNS","SOLARINDS","ZENTEC","APOLLOMICRO","PARAS"] };
+
 // Curated, verified facts the model may attach to a stock (refresh each review). t = tickers it applies to ("*" = any);
 // tone:"neg" marks adverse facts, which the server never labels BUY; tone:"pos" marks favourable ones, never labelled REDUCE.
 const FACTS = [
@@ -280,6 +283,18 @@ Rules:
       if (signals.length >= 10) break;
     }
     const kept = signals.length;
+    // The lead geopolitical theme always has a signal: if the model chose no Geo fact, add one from
+    // LEAD_GEO on the first eligible stock not already shown, typed from its consensus upside.
+    let forced = 0;
+    if (!signals.some(s => s.cat === "Geo")) {
+      const f = FACTS.find(x => x.id === LEAD_GEO.fact);
+      const t = f && LEAD_GEO.tickers.find(k => f.t.includes(k) && !seen.has(k));
+      if (t) {
+        const px = priceMap[t] || VPX[t], up = ((TGT[t] - px) / px) * 100;
+        signals.unshift({ id: 0, ticker: t, type: up >= 15 ? "BUY" : up >= 0 ? "HOLD" : "WATCH", cat: f.cat, conf: 60, date: today, title: f.title, detail: f.text });
+        seen.add(t); forced = 1; if (signals.length > 10) signals.pop();
+      }
+    }
     const pad = TICKERS.filter(t => !seen.has(t)).map(t => ({ t, px: priceMap[t] || VPX[t] }))
       .sort((a, b) => Math.abs((TGT[b.t] - b.px) / b.px) - Math.abs((TGT[a.t] - a.px) / a.px));
     for (const o of pad) { if (signals.length >= 6) break; signals.push(dataSignal(o.t, o.px, today)); }
@@ -288,7 +303,7 @@ Rules:
     res.setHeader("Cache-Control", "s-maxage=14400, stale-while-revalidate=3600");
     res.setHeader("Content-Type", "application/json");
     return res.status(200).json({ ok: true, signals, consensus: {}, generatedAt: today,
-      grounding: { received: parsed.signals.length, kept, padded: signals.length - kept } });
+      grounding: { received: parsed.signals.length, kept, forcedGeo: forced, padded: signals.length - kept - forced } });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message });
   }
