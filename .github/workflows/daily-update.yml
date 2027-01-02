@@ -2,33 +2,39 @@ name: Daily Market Update
 
 on:
   schedule:
-    # Primary: 10:30 UTC = 16:00 IST — 30 min after NSE close (15:30 IST).
-    - cron: '30 10 * * 1-5'
-    # Backup: 13:30 UTC = 19:00 IST. GitHub throttles/drops scheduled runs under
-    # load (observed late-Aug 2026: primary runs firing 6-10h late, one dropped).
-    # This second fire is a safety net — if the primary already updated prices the
-    # backup finds no diff and exits without committing (and the "as of" banner /
-    # session-date labeling is driven by the market timestamp, so a later run for
-    # the same session stays correctly dated). Both are guarded by the no-change
-    # check, so a redundant run is harmless.
-    - cron: '30 13 * * 1-5'
+    # Primary: 10:37 UTC = 16:07 IST, after the NSE close (15:30) has settled (15:45).
+    # Backup: 13:41 UTC = 19:11 IST. GitHub starts scheduled runs late under load: Oct 2026
+    # to 1 Jan 2027 the primary started a median 7.5 h late (0.4 to 21.7 h), and a few runs
+    # were dropped (2 Oct, 1-2 Dec). GitHub advises avoiding the top of the hour, so both
+    # fire off :00/:30. The updater dates everything by the exchange timestamp and leaves
+    # App.jsx untouched when a session is already recorded, so a late or repeated run is
+    # harmless; see scripts/update_prices.py for the flat-snapshot and session guards.
+    - cron: '37 10 * * 1-5'
+    - cron: '41 13 * * 1-5'
   # Allow manual trigger from GitHub Actions UI
   workflow_dispatch:
 
 permissions:
   contents: write
 
+# A late primary and the backup can start close together; run them one after the other.
+concurrency:
+  group: daily-market-update
+  cancel-in-progress: false
+
 jobs:
   update-prices:
     runs-on: ubuntu-latest
+    # Worst case: a 30 min fetch with 429 cooldowns plus a re-run after a rebase conflict.
+    timeout-minutes: 75
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
