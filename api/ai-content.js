@@ -295,6 +295,7 @@ Rules:
         seen.add(t); forced = 1; if (signals.length > 10) signals.pop();
       }
     }
+    const beforePad = signals.length;
     const pad = TICKERS.filter(t => !seen.has(t)).map(t => ({ t, px: priceMap[t] || VPX[t] }))
       .sort((a, b) => Math.abs((TGT[b.t] - b.px) / b.px) - Math.abs((TGT[a.t] - a.px) / a.px));
     for (const o of pad) { if (signals.length >= 6) break; signals.push(dataSignal(o.t, o.px, today)); }
@@ -303,7 +304,7 @@ Rules:
     res.setHeader("Cache-Control", "s-maxage=14400, stale-while-revalidate=3600");
     res.setHeader("Content-Type", "application/json");
     return res.status(200).json({ ok: true, signals, consensus: {}, generatedAt: today,
-      grounding: { received: parsed.signals.length, kept, forcedGeo: forced, padded: signals.length - kept - forced } });
+      grounding: { received: parsed.signals.length, kept, forcedGeo: forced, padded: signals.length - beforePad } });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message });
   }
