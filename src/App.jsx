@@ -94,13 +94,114 @@ const CONSENSUS_STATIC={
 // Alias so existing Screener/EntryCalc/Consensus code keeps working
 const CONSENSUS = CONSENSUS_STATIC;
 
+// ── US-Iran conflict: one curated source for the Geopolitical tracker, the Portfolio brief, the
+// Screener / Drill-Down lens and the Entry Calculator. Refresh at every review and keep what is
+// confirmed (officials, agencies, verified reporting) apart from claims that are not.
+const IRAN_WATCH={
+  asOf:"2 Jan 2027, 16:30 IST",
+  title:"The US and Israel resume the war on Iran",
+  headline:"The US and Israel resumed large-scale strikes on Iran late on 1 January (US time), the first major operations in more than three months, and Iran is firing back at Israel and at US-linked targets across the Gulf.",
+  verified:[
+    {t:"Strikes",d:"CENTCOM says major combat operations against the IRGC have begun and are ongoing; it dropped a GBU-43 ‘Mother of All Bombs’ on an IRGC-used island in the Gulf and Navy destroyers fired Tomahawks. The IDF says more than 200 Israeli aircraft took part, and Iran’s Red Crescent reports strikes in at least 27 provinces.",s:"CENTCOM, IDF, Iranian Red Crescent"},
+    {t:"Nuclear sites",d:"Iran reported attacks on the Fordow enrichment site; the IAEA says there has been no rise in off-site radiation.",s:"IAEA"},
+    {t:"Leadership",d:"Iranian state TV confirmed the death of Saeed Jalili, a representative of the supreme leader.",s:"Iranian state TV via CBS"},
+    {t:"Retaliation",d:"Iran has fired missiles and drones at Israel and at targets in Saudi Arabia, the UAE, Qatar, Kuwait and Jordan. Saudi Arabia intercepted five ballistic missiles aimed at Al-Kharj, home to Prince Sultan Air Base; drones struck the US embassy in Riyadh, and Iraq’s military reported five drone attacks on the US embassy in Baghdad.",s:"Al Jazeera, CBS, AP, AFP"},
+    {t:"Indians",d:"Debris from an interception killed an Indian national and injured two people in Dubai’s Nad Al Sheba area. PM Modi chaired the Cabinet Committee on Security on 2 January, with the return of Indians visiting the UAE a priority.",s:"Dubai Media Office, PTI"},
+    {t:"Shipping",d:"The IRGC says tankers may not dock at Gulf and Gulf of Oman oil terminals from 17:00 Tehran time (13:30 GMT) on 2 January, and that terminals defying the order are legitimate targets.",s:"Iranian state TV via Reuters"},
+    {t:"Airspace",d:"Iran extended its airspace closure to noon on Sunday, Iraq closed its airspace for 24 hours and Syria suspended Damascus flights.",s:"CBS"},
+  ],
+  unconfirmed:[
+    {t:"Supreme Leader",d:"Israeli and US officials say Mojtaba Khamenei was targeted. Trump put the chance that he was killed at ‘50-50, maybe 70-30’ and expects to know within 24 to 48 hours; Tehran has not commented.",s:"CBS, New York Times, AP"},
+    {t:"IRGC claims",d:"The IRGC says it ‘devastated’ US Fifth Fleet infrastructure in Bahrain and hit sites in Oman; neither government has confirmed it.",s:"CBS"},
+    {t:"US allegations",d:"The White House released an intelligence report alleging Iranian plotting, and senior US intelligence officials say Iran accelerated chemical-weapons warhead work; no details were given.",s:"CBS"},
+  ],
+  diplomacy:"Trump says the campaign is ‘not finished by a long shot’ and that he is not looking for negotiations, and warned that Iranian strikes on Gulf energy sites would bring US strikes on Iran’s power plants. Saudi Arabia called for an end to the escalation and a return to mediation by Qatar and Pakistan, Iran requested an emergency UN Security Council meeting, and the status of the regional foreign ministers’ meeting Tehran had planned for 3 January is unclear.",
+  markets:[
+    {k:"Brent",v:"$90.33",n:"31 Dec settle, +7.1% that day and about +48% in 2026"},
+    {k:"WTI, weekend",v:"≈ +8%",n:"IG weekend trading after the strikes; futures reopen Sunday evening, US time"},
+    {k:"$100 Brent",v:"in play",n:"Phillip Nova: ‘cannot be ruled out’; Eurasia Group: ‘likely’"},
+    {k:"Nifty 50",v:"25,275.5",n:"1 Jan close (-0.14%); NSE reopens Monday 4 Jan"},
+  ],
+  india:"For India the first-order hit is energy: dearer crude widens the import bill, weighs on the rupee and complicates an inflation outlook that already has CPI at 6.17% and the repo rate at 6.00%. The precedent is the first session after Operation Epic Fury began: on 2 March 2026 the Nifty India Defence index was up 1.1% in early trade while the Nifty 50 fell 1%, and JM Financial expected upstream energy and defence to hold up while oil-sensitive sectors (oil marketers, paints, tyres, aviation) came under pressure. Brokers also flagged that BEL and BDL depend partly on Israeli supply chains.",
+  portfolio:"The domestic order pipeline does not depend on the war, but the war decides which parts of it move first.",
+  watch:[
+    "Trump’s Mar-a-Lago press conference (9 a.m. EST Saturday, 19:30 IST)",
+    "Whether the IRGC enforces its terminal ban or hits Gulf energy sites, which Trump says would bring US strikes on Iranian power plants",
+    "Confirmation of Mojtaba Khamenei’s status",
+    "Brent and WTI when futures reopen; the NSE opens at 09:15 IST on Monday",
+    "Q3 FY27 results from mid-January: order intake and execution, not headlines, drive earnings",
+  ],
+};
+// How the conflict transmits to each name: an analytical mapping of business lines, not a forecast.
+// isr marks Israel-linked supply chains or customers (brokers flagged BEL and BDL; DCX sells mainly to Israeli OEMs).
+const IRAN_CH={
+  AD:{l:"Air & missile defence",s:"Air defence",c:A.red,d:"Interceptors, radars and EW: the war’s clearest procurement lesson"},
+  DR:{l:"Drones & counter-drone",s:"Drones",c:A.orange,d:"Cheap drones against costly interceptors drives counter-drone and UAV orders"},
+  MU:{l:"Munitions & energetics",s:"Munitions",c:A.yellow,d:"Stockpile rebuilding and export demand for shells, explosives and propellants"},
+  NV:{l:"Naval & maritime security",s:"Naval",c:A.blue,d:"The tanker war and Hormuz raise the priority of warships, escorts and naval sensors"},
+  LC:{l:"Long-cycle platforms",s:"Long-cycle",c:A.teal,d:"Multi-year aircraft and vehicle programmes; little near-term change"},
+  SC:{l:"Aero & precision supply chain",s:"Supply chain",c:A.t3,d:"Indirect: input costs, freight and global aerospace demand matter more"},
+};
+const IRAN_DIRECT=["AD","DR","MU","NV"];
+const IRAN_LENS={
+  HAL:{ch:"LC",n:"Aircraft and helicopters; Tejas Mk1A deliveries, not the war, drive earnings"},
+  BEL:{ch:"AD",isr:true,n:"Radars, EW and air-defence systems (QRSAM lead); partly Israel-linked supply chain"},
+  MAZDOCK:{ch:"NV",n:"Submarines, destroyers and frigates"},
+  COCHINSHIP:{ch:"NV",n:"Warships and ship repair; the weakest earnings momentum of the three yards"},
+  GRSE:{ch:"NV",n:"Frigates, corvettes and patrol vessels; cheapest on earnings"},
+  BDL:{ch:"AD",isr:true,n:"Missiles (Akash, Astra); slow execution and a partly Israel-linked supply chain"},
+  DATAPATTNS:{ch:"AD",n:"Radar and EW electronics"},
+  PARAS:{ch:"DR",n:"Optics, anti-drone and EMP systems"},
+  ZENTEC:{ch:"DR",n:"Anti-drone systems and combat training"},
+  SOLARINDS:{ch:"MU",n:"Explosives and munitions; ₹3,400 Cr of export orders on 29 Dec"},
+  MTAR:{ch:"SC",n:"Precision engineering for nuclear, space and defence"},
+  BHARATFORG:{ch:"MU",n:"Artillery and ammunition, including exports; AMCA consortium lead"},
+  ASTRAMICRO:{ch:"AD",n:"Radar and EW subsystems (Uttam AESA hardware)"},
+  BEML:{ch:"LC",n:"Combat vehicles and rail; AMCA consortium partner"},
+  APOLLOMICRO:{ch:"AD",n:"Missile and on-board electronics"},
+  MIDHANI:{ch:"SC",n:"Special alloys for missiles, aircraft and ships"},
+  IDEAFORGE:{ch:"DR",n:"Surveillance drones"},
+  PREMEXPLN:{ch:"MU",n:"Explosives and propellants; ₹374.84 Cr MoD countermeasures order on 28 Dec"},
+  UNIMECH:{ch:"SC",n:"Aerospace tooling and precision parts"},
+  PTCIND:{ch:"SC",n:"Aero-engine castings"},
+  DCXINDIA:{ch:"SC",isr:true,n:"Cable harnesses and electronics, mostly for Israeli defence OEMs"},
+  DYNAMATECH:{ch:"SC",n:"Aerostructures and UAV work"},
+  AVANTEL:{ch:"NV",n:"Naval satellite communications and radars"},
+  AXISCADES:{ch:"SC",n:"Aerospace engineering and defence electronics"},
+  CYIENTDLM:{ch:"SC",n:"Electronics manufacturing; FY27 guidance cut on input shortages"},
+};
+// Share of value by channel for any set of {t:ticker, v:value} rows.
+function iranExposure(rows){
+  const tot=rows.reduce((t,r)=>t+(r.v||0),0)||1;const by={};let isr=0,dir=0;
+  rows.forEach(r=>{const L=IRAN_LENS[r.t];if(!L||!r.v)return;by[L.ch]=(by[L.ch]||0)+r.v;if(L.isr)isr+=r.v;if(IRAN_DIRECT.includes(L.ch))dir+=r.v;});
+  Object.keys(by).forEach(k=>{by[k]=by[k]/tot*100;});
+  return{by,isr:isr/tot*100,dir:dir/tot*100};
+}
+
 const NEWS=[
-  // --- Latest (reviewed 1 Jan 2027) ---
-  {id:"j01b", date:"1 Jan 2027",cat:"GEOPO", impact:"MIXED",   hot:true, tickers:["MAZDOCK", "GRSE", "BEL", "BDL"],
+  // --- Latest (reviewed 2 Jan 2027) ---
+  {id:"j02a", date:"2 Jan 2027",cat:"GEOPO", impact:"MIXED",   hot:true, tickers:["BEL","BDL","ASTRAMICRO","DATAPATTNS","APOLLOMICRO"],
+   headline:"US and Israel Resume Major Strikes on Iran; Supreme Leader Targeted, His Fate Unconfirmed",
+   body:"The US and Israel launched large-scale strikes on Iran late on 1 January (US time), the first major operations in more than three months. CENTCOM said combat operations against the IRGC are ongoing after it dropped a GBU-43 ‘Mother of All Bombs’ on an IRGC-used island; the IDF said more than 200 Israeli aircraft took part, the IAEA said Iran reported attacks on Fordow with no rise in off-site radiation, and Iranian state TV confirmed the death of Saeed Jalili. Israeli and US officials say Supreme Leader Mojtaba Khamenei was targeted; Trump put the odds that he was killed at ‘50-50, maybe 70-30’, which is unconfirmed, and said the campaign is ‘not finished by a long shot’. For defence stocks the clearest read-through is air and missile defence, although BEL and BDL also carry Israel-linked supply-chain risk.",
+   source:"CENTCOM / IDF / IAEA / CBS"},
+  {id:"j02b", date:"2 Jan 2027",cat:"GEOPO", impact:"BEARISH", hot:true, tickers:["SECTOR"],
+   headline:"Iran Strikes Back at Israel and Gulf States; Indian Killed by Interception Debris in Dubai",
+   body:"Iran fired missiles and drones at Israel and at targets in Saudi Arabia, the UAE, Qatar, Kuwait and Jordan. Saudi Arabia intercepted five ballistic missiles aimed at Al-Kharj, drones struck the US embassy in Riyadh and Iraq’s military reported five drone attacks on the US embassy in Baghdad; IRGC claims of hits on the US Fifth Fleet in Bahrain and on Oman are unconfirmed. In Dubai, debris from an interception killed an Indian national and injured two people, the Dubai Media Office said, and PM Modi chaired the Cabinet Committee on Security. The IRGC also said tankers may not dock at Gulf and Gulf of Oman terminals from 13:30 GMT on 2 January.",
+   source:"Al Jazeera / CBS / Dubai Media Office / PTI"},
+  {id:"j02c", date:"2 Jan 2027",cat:"MARKET", impact:"BEARISH", hot:true, tickers:["SECTOR"],
+   headline:"Oil Set to Jump When Trading Resumes; Analysts Say $100 Brent Is in Play",
+   body:"WTI rose nearly 8% in weekend trading on IG after the strikes. Brent had already settled at $90.33 on 31 December, up 7.1% on the day and about 48% over 2026. Phillip Nova’s Priyanka Sachdeva expects a sharply higher open and says $100 cannot be ruled out, Eurasia Group sees a likely spike to $100 or more, and Sparta’s June Goh says the scale of Iran’s retaliation will set the size of the move. For India, dearer crude widens the import bill, pressures the rupee and complicates the inflation outlook; the Nifty 50 closed 1 January at 25,275.5.",
+   source:"Reuters / Business Today"},
+  {id:"j02d", date:"2 Jan 2027",cat:"MARKET", impact:"MIXED",   hot:false, tickers:["BEL","BDL","HAL","SECTOR"],
+   headline:"Precedent: Defence Held Up When the War Began; Oil-Sensitive Sectors Did Not",
+   body:"On 2 March 2026, the first session after Operation Epic Fury began, the Nifty India Defence index was up 1.1% in early trade while the Nifty 50 fell 1%. JM Financial expected upstream energy and defence to see relative support and oil-sensitive sectors such as oil marketers, paints, tyres and aviation to come under pressure, and Antique flagged that BEL and BDL depend partly on Israeli supply chains. History is a guide, not a forecast: the April to July truce later showed how quickly a war premium can fade.",
+   source:"Business Standard / Business Today (Mar 2026)"},
+  // --- Reviewed 1 Jan 2027 ---
+  {id:"j01b", date:"1 Jan 2027",cat:"GEOPO", impact:"MIXED",   hot:false, tickers:["MAZDOCK", "GRSE", "BEL", "BDL"],
    headline:"Trump Says No New Iran Strike Is Imminent; Tehran to Host Five Regional Foreign Ministers",
-   body:"President Trump said on 31 December that no new strike on Iran was imminent but that Iran was misbehaving, and told Axios no decision had been made on resuming major operations. Iran plans to host the foreign ministers of Saudi Arabia, Egypt, Turkey, Qatar and Pakistan on 3 January to discuss regional security; attendance has not been officially confirmed. A US offer of direct talks remains unanswered.",
+   body:"President Trump said on 31 December that no new strike on Iran was imminent but that Iran was misbehaving, and told Axios no decision had been made on resuming major operations. Iran plans to host the foreign ministers of Saudi Arabia, Egypt, Turkey, Qatar and Pakistan on 3 January to discuss regional security; attendance has not been officially confirmed. A US offer of direct talks remains unanswered. Superseded: the US and Israel resumed major strikes on Iran hours later (see 2 January).",
    source:"Reuters / Axios"},
-  {id:"j01c", date:"1 Jan 2027",cat:"GEOPO", impact:"BEARISH", hot:true, tickers:["SECTOR"],
+  {id:"j01c", date:"1 Jan 2027",cat:"GEOPO", impact:"BEARISH", hot:false, tickers:["SECTOR"],
    headline:"Iran Claims Tankers Hit Its Mines in Hormuz; Both Sides Deny Strikes After Blasts",
    body:"Iranian forces said seven to nine tankers (reports differ) caught fire after hitting sea mines in the Strait of Hormuz on 31 December and warned ships off unauthorised routes; the claims could not be independently verified. Early on 1 January residents reported blasts near Bandar Abbas, Qeshm and Isfahan, CENTCOM called reports of US strikes fake news and Iranian officials said no attacks took place. Brent jumped more than 5% to nearly $90 on 31 December.",
    source:"Reuters / CENTCOM"},
@@ -417,7 +518,7 @@ Side-by-side analysis on valuation, moat, growth, risk. Pick one clearly with re
 LIVE PORTFOLIO (25 defence stocks) — ${new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}:
 ${priceLines}
 
-Macro context (as of 1 Jan 2027): India FY27 defence budget ₹7.85L Cr (+15.2% YoY), FY26 MoD outlay was ₹6.81L Cr; P-75I stealth submarine programme still awaits CCS sign-off (the Ministry of Finance cleared it in early Jun 2026) before the ~₹70,000 Cr Navy order, with Mazagon Dock the front-runner; India–Vietnam BrahMos export deal SIGNED 30 May 2026 (~₹6,000 Cr / $629M, Block-3), Indonesia pact in final stages, Philippines was the first buyer (2022); FY26 results: HAL record order book ₹2.54L Cr with ₹9,115 Cr PAT, BEL FY26 revenue ₹27,480 Cr / PAT ₹6,048 Cr / order book ₹73,882 Cr; NEAR-TERM CATALYSTS: the Q3 FY27 results season from mid-January (BEL's FY27 order-intake target ₹55,000+ Cr); the ~₹30,000 Cr QRSAM contract is still awaited (unsigned as of Dec 2026; BEL cites documentation complexity) and will cascade to BDL (missiles), Astra Microwave (TR modules/EW) and Apollo Micro (on-board computers) once awarded; BROKER SPLIT on valuation: Kotak's initiation calls (SELL Mazagon ₹1,950, SELL Solar ₹10,300) sit at the low end while most brokers stay Buy with reset targets, so stock selection matters more than sector beta; Q2 FY27 earnings are complete: BEL reported 30 Oct (PAT +20% to ₹1,541 Cr, revenue +27% to ₹7,291 Cr, order book ₹68,717 Cr), followed by Apollo Micro, Mazagon Dock, Paras Defence and HAL through November; Choice Institutional (26 Nov, after Q2) rates HAL ₹5,750/BEL ₹530/MAZDOCK ₹2,500/COCHINSHIP ₹1,565/Data Patterns ₹4,810/Apollo ₹525/Zen ₹2,150/Unimech ₹1,950/DCX ₹192 Buy, names BDL ₹1,600 and GRSE ₹3,500 its top long-term picks and has Astra at Reduce ₹1,700; Antique (9 Dec) has HAL ₹6,026/BEL ₹532/MAZDOCK ₹2,735/Solar ₹24,418/GRSE ₹3,135/BEML ₹2,332 Buy and Cochin Hold ₹1,411; Jefferies (15 Dec) HAL ₹6,800, BDL ₹1,240; Operation Epic Fury (US–Iran war), TANKER WAR carrying into 2027, Brent near $90 (as of 1 Jan): Trump said on 31 Dec no new strike was imminent but no decision had been made on resuming major operations, Brent jumped 5%+ to nearly $90 that day, Iran claimed seven to nine tankers hit its mines (unverified), both sides denied US strikes after blasts in Iran on 1 Jan and Tehran hosts five regional foreign ministers on 3 Jan; December was the worst month for shipping since the war began; after at least eight tankers were struck on 16-17 Dec, a drone strike on MV Ocean Freedom near Hormuz killed an Indian seafarer on 28 Dec (India's MEA condemned it), CENTCOM destroyed an Iranian mine-laying sea drone the same day and IMO counts 187 confirmed incidents and 33 seafarer deaths region-wide; the US naval blockade holds; a US offer of direct talks (Vance, co-signed by Bessent) has gone unanswered as Tehran restates seven conditions and Washington rules out immediate sanctions relief; Brent dipped to ~$87 on 30 Dec and ended 2026 near $90, its biggest annual gain since 2021; MACRO for India: crude near $90, the rupee near 93.6/$ and November CPI at 6.17% (food 9.04%, above the RBI's 6% upper band) keep pressure on the RBI after its 4 Dec 50bp hike to 6.00% (next review Feb; December CPI due 12 Jan); Nifty 25,275.5 (1 Jan 2027 close; 2026 ended at 25,309.9, down ~3.1%, the first annual loss since 2015, as FPIs pulled ~₹1.06 lakh crore from equities; defence stocks fell four straight sessions to 29 Dec on profit-taking); DOMESTIC CATALYSTS: a Bharat Forge-led consortium with BEML and Data Patterns was named L1 for the ~₹15,000 Cr AMCA programme to build five prototypes (ADA notified, Bharat Forge disclosed 25 Dec; HAL failed to qualify technically; the Tata and L&T-BEL-Dynamatic bids lost), Cyient DLM cut FY27 guidance on 24 Dec (revenue growth 20-25% from 25-30%, EBITDA margin 7.5-8% from 9-10%) and fell ~30% by 1 Jan (JPMorgan UW ₹530, Kotak Sell ₹710), Solar Industries won ~₹3,400 Cr of defence export orders over five years (29 Dec), Premier Explosives a ₹374.84 Cr MoD countermeasures order (28 Dec, ~23% of its ₹1,642 Cr Oct order book), BEML won a ₹284 Cr MoD order for HMV 8x8 vehicles (22 Dec; order book >₹22,000 Cr), the IAF cleared Tejas Mk1A induction (reported 21 Dec; first jets expected early Jan; HAL hit a record ₹5,967 intraday; 16 GE F404 engines received and 25+ airframes ready, DGAQA signal-out pending; brokers lifted targets: Jefferies ₹6,800, Citi ₹6,770, Emkay ₹6,700, CLSA ₹6,270, JM ₹5,210) and BEL disclosed ₹1,035 Cr of fresh orders since 10 Dec (23 Dec), likely including the ₹440 Cr MoD contract for two Shakti EW suites signed 22 Dec (do not add the two); defence demand is capex/policy driven and largely rate-insensitive so the thesis holds; Q2 FY27 earnings fully in: HAL strong (PAT ₹1,936 Cr), GRSE steady plus a ₹32,000 Cr corvette order, Solar robust, Cochin the main soft spot; the DAC's ~₹2.12 lakh crore procurement clearance (late Oct) underpins the pipeline; the structural domestic defence thesis (order pipeline, indigenisation, Tejas deliveries) stays intact and independent; the sector's returns remain anchored by domestic drivers (order pipeline, indigenisation, Tejas Mk1A induction now cleared by the IAF, with management targeting 16-18 aircraft in FY27); Astra Microwave's ₹2,205 Cr HAL order for Uttam AESA radar hardware (31 Jul) lifted its order book to ₹3,937 Cr (Sep); India's FY26 defence production hit a record ₹1.78L Cr; Ukraine war in its 5th year (short holiday truces, no durable peace) with continued NATO/European rearmament; universe P/E ~52x on a market-cap-weighted basis (median ~98x); Global defence spend ~$2.7T.`;
+Macro context (as of 2 Jan 2027): India FY27 defence budget ₹7.85L Cr (+15.2% YoY), FY26 MoD outlay was ₹6.81L Cr; P-75I stealth submarine programme still awaits CCS sign-off (the Ministry of Finance cleared it in early Jun 2026) before the ~₹70,000 Cr Navy order, with Mazagon Dock the front-runner; India–Vietnam BrahMos export deal SIGNED 30 May 2026 (~₹6,000 Cr / $629M, Block-3), Indonesia pact in final stages, Philippines was the first buyer (2022); FY26 results: HAL record order book ₹2.54L Cr with ₹9,115 Cr PAT, BEL FY26 revenue ₹27,480 Cr / PAT ₹6,048 Cr / order book ₹73,882 Cr; NEAR-TERM CATALYSTS: the Q3 FY27 results season from mid-January (BEL's FY27 order-intake target ₹55,000+ Cr); the ~₹30,000 Cr QRSAM contract is still awaited (unsigned as of Dec 2026; BEL cites documentation complexity) and will cascade to BDL (missiles), Astra Microwave (TR modules/EW) and Apollo Micro (on-board computers) once awarded; BROKER SPLIT on valuation: Kotak's initiation calls (SELL Mazagon ₹1,950, SELL Solar ₹10,300) sit at the low end while most brokers stay Buy with reset targets, so stock selection matters more than sector beta; Q2 FY27 earnings are complete: BEL reported 30 Oct (PAT +20% to ₹1,541 Cr, revenue +27% to ₹7,291 Cr, order book ₹68,717 Cr), followed by Apollo Micro, Mazagon Dock, Paras Defence and HAL through November; Choice Institutional (26 Nov, after Q2) rates HAL ₹5,750/BEL ₹530/MAZDOCK ₹2,500/COCHINSHIP ₹1,565/Data Patterns ₹4,810/Apollo ₹525/Zen ₹2,150/Unimech ₹1,950/DCX ₹192 Buy, names BDL ₹1,600 and GRSE ₹3,500 its top long-term picks and has Astra at Reduce ₹1,700; Antique (9 Dec) has HAL ₹6,026/BEL ₹532/MAZDOCK ₹2,735/Solar ₹24,418/GRSE ₹3,135/BEML ₹2,332 Buy and Cochin Hold ₹1,411; Jefferies (15 Dec) HAL ₹6,800, BDL ₹1,240; US–IRAN WAR RESUMED (as of 2 Jan 2027, 16:30 IST; NSE last traded 1 Jan and reopens Mon 4 Jan). CONFIRMED: the US and Israel launched large-scale strikes on Iran late on 1 Jan (US time), the first major operations in more than three months; CENTCOM says combat operations against the IRGC are ongoing (GBU-43 MOAB on an IRGC-used island, Tomahawks from destroyers), the IDF says 200+ Israeli aircraft took part, the IAEA says Iran reported attacks on Fordow with no rise in off-site radiation, and Iranian state TV confirmed the death of Saeed Jalili; Iran fired missiles and drones at Israel and at targets in Saudi Arabia, the UAE, Qatar, Kuwait and Jordan (Saudi Arabia intercepted five ballistic missiles aimed at Al-Kharj; drones hit the US embassies in Riyadh and Baghdad); interception debris killed an Indian national in Dubai; PM Modi chaired the CCS on 2 Jan; the IRGC says tankers may not dock at Gulf and Gulf of Oman terminals from 13:30 GMT on 2 Jan. UNCONFIRMED (say so if asked): whether Supreme Leader Mojtaba Khamenei was killed (Israeli and US officials say he was targeted; Trump put it at '50-50, maybe 70-30'; Tehran silent) and IRGC claims of hits on the US Fifth Fleet in Bahrain and on Oman. Trump says the campaign is 'not finished by a long shot' and threatens Iran's power plants if Gulf energy sites are hit; Saudi Arabia urges Qatar-Pakistan mediation; Iran sought an emergency UNSC meeting. OIL: Brent settled $90.33 on 31 Dec (+7.1%, ~+48% in 2026), WTI rose ~8% in weekend trading on IG, and Phillip Nova and Eurasia Group see $100 as possible when futures reopen. PRECEDENT: on 2 Mar 2026, the first session after Epic Fury began, the Nifty India Defence index rose 1.1% in early trade while the Nifty 50 fell 1% (JM Financial: upstream energy and defence relatively supported, OMCs, paints, tyres and aviation under pressure; Antique: BEL and BDL depend partly on Israeli supply chains). TRANSMISSION CHANNELS in this portfolio: air and missile defence (BEL, BDL, ASTRAMICRO, DATAPATTNS, APOLLOMICRO), drones and counter-drone (ZENTEC, PARAS, IDEAFORGE), munitions (SOLARINDS, PREMEXPLN, BHARATFORG), naval and maritime (MAZDOCK, GRSE, COCHINSHIP, AVANTEL); long-cycle HAL and BEML and the aero supply chain are indirect; BEL, BDL and DCXINDIA are Israel-linked. BEFORE THE STRIKES: Trump said on 31 Dec no new strike was imminent; December was the worst month for shipping since the war began; a drone strike on MV Ocean Freedom near Hormuz killed an Indian seafarer on 28 Dec; IMO counts 187 confirmed incidents and 33 seafarer deaths region-wide; the US naval blockade holds; a US offer of direct talks (Vance, co-signed by Bessent) went unanswered; MACRO for India: crude near $90, the rupee near 93.6/$ and November CPI at 6.17% (food 9.04%, above the RBI's 6% upper band) keep pressure on the RBI after its 4 Dec 50bp hike to 6.00% (next review Feb; December CPI due 12 Jan); Nifty 25,275.5 (1 Jan 2027 close; 2026 ended at 25,309.9, down ~3.1%, the first annual loss since 2015, as FPIs pulled ~₹1.06 lakh crore from equities; defence stocks fell four straight sessions to 29 Dec on profit-taking); DOMESTIC CATALYSTS: a Bharat Forge-led consortium with BEML and Data Patterns was named L1 for the ~₹15,000 Cr AMCA programme to build five prototypes (ADA notified, Bharat Forge disclosed 25 Dec; HAL failed to qualify technically; the Tata and L&T-BEL-Dynamatic bids lost), Cyient DLM cut FY27 guidance on 24 Dec (revenue growth 20-25% from 25-30%, EBITDA margin 7.5-8% from 9-10%) and fell ~30% by 1 Jan (JPMorgan UW ₹530, Kotak Sell ₹710), Solar Industries won ~₹3,400 Cr of defence export orders over five years (29 Dec), Premier Explosives a ₹374.84 Cr MoD countermeasures order (28 Dec, ~23% of its ₹1,642 Cr Oct order book), BEML won a ₹284 Cr MoD order for HMV 8x8 vehicles (22 Dec; order book >₹22,000 Cr), the IAF cleared Tejas Mk1A induction (reported 21 Dec; first jets expected early Jan; HAL hit a record ₹5,967 intraday; 16 GE F404 engines received and 25+ airframes ready, DGAQA signal-out pending; brokers lifted targets: Jefferies ₹6,800, Citi ₹6,770, Emkay ₹6,700, CLSA ₹6,270, JM ₹5,210) and BEL disclosed ₹1,035 Cr of fresh orders since 10 Dec (23 Dec), likely including the ₹440 Cr MoD contract for two Shakti EW suites signed 22 Dec (do not add the two); defence demand is capex/policy driven and largely rate-insensitive so the thesis holds; Q2 FY27 earnings fully in: HAL strong (PAT ₹1,936 Cr), GRSE steady plus a ₹32,000 Cr corvette order, Solar robust, Cochin the main soft spot; the DAC's ~₹2.12 lakh crore procurement clearance (late Oct) underpins the pipeline; the structural domestic defence thesis (order pipeline, indigenisation, Tejas deliveries) stays intact and independent; the sector's returns remain anchored by domestic drivers (order pipeline, indigenisation, Tejas Mk1A induction now cleared by the IAF, with management targeting 16-18 aircraft in FY27); Astra Microwave's ₹2,205 Cr HAL order for Uttam AESA radar hardware (31 Jul) lifted its order book to ₹3,937 Cr (Sep); India's FY26 defence production hit a record ₹1.78L Cr; Ukraine war in its 5th year (short holiday truces, no durable peace) with continued NATO/European rearmament; universe P/E ~52x on a market-cap-weighted basis (median ~98x); Global defence spend ~$2.7T.`;
 }
 
 
@@ -577,13 +678,14 @@ function AskAIView({stocks}){
   const [loading,setLoading]=useState(false);
   const bottomRef=useRef();
   const QUICK=[
+    "The US and Israel resumed strikes on Iran on 2 Jan. What does it mean for this portfolio when markets reopen?",
     "Give me a full equity research note on HAL — is it a buy right now?",
     "Full analysis of BDL — is the current valuation justified?",
     "Which stock in this portfolio has the best risk-reward today?",
     "Should I start booking profits given the gains so far?",
     "MAZDOCK vs COCHINSHIP — full comparison, which would you pick?",
     "Is Data Patterns overvalued at its current P/E, or is growth justifying it?",
-    "How does the US-Iran conflict affect this defence portfolio?",
+    "Which stocks here are most exposed to the Iran war, and which carry Israel supply-chain risk?",
     "What is the best entry strategy for someone new to this sector?",
   ];
   useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:"smooth"});},[messages]);
@@ -676,8 +778,98 @@ function AskAIView({stocks}){
 }
 
 /* ═══ PORTFOLIO ════════════════════════════════════════════════════════════ */
-const SIGNALS_STATIC=[{id:1,ticker:"HAL",type:"BUY",cat:"Gov",conf:78,date:"1 Jan 2027",title:"IAF Clears Tejas Mk1A; First Jets Due in January",detail:"The IAF cleared Tejas Mk1A induction in December and the first jets are expected to be handed over in early January; HAL has 16 GE F404 engines and 25+ airframes ready. HAL failed to qualify for the AMCA prototype contract, and the stock fell about 5% between 24 December and 1 January. Consensus ₹6,125 (18 Buy, 7 Hold, 3 Sell)."},{id:2,ticker:"BHARATFORG",type:"BUY",cat:"Gov",conf:74,date:"1 Jan 2027",title:"Named L1 for the ₹15,000 Cr AMCA Programme",detail:"A consortium led by Bharat Forge, with BEML and Data Patterns, was notified as the lowest bidder to build five AMCA prototypes and a structural test specimen (disclosed 25 December); the purchase order will go to a new consortium company. Nomura targets ₹2,121 (8 December); consensus ₹2,390."},{id:3,ticker:"BEL",type:"BUY",cat:"Gov",conf:72,date:"1 Jan 2027",title:"₹1,035 Cr of Orders; QRSAM Licences Received",detail:"BEL disclosed ₹1,035 Cr of fresh orders since 10 December, which likely already includes the ₹440 Cr contract for two Shakti EW suites signed on 22 December, and DRDO handed it the QRSAM and Pralay technology licences on 12 December; the ~₹30,000 Cr QRSAM order is still unsigned. Order book ₹68,717 Cr at Q2 FY27; consensus ₹500."},{id:4,ticker:"MAZDOCK",type:"HOLD",cat:"Geo",conf:66,date:"1 Jan 2027",title:"Tanker War Raises the Maritime-Security Case",detail:"Iran's campaign against Gulf shipping carried into 2027, and a drone strike near Hormuz killed an Indian seafarer on 28 December, raising the priority of naval and mine-countermeasure spending. Mazagon Dock is among the cheapest stocks in the universe at about 31x trailing earnings; consensus ₹2,375."},{id:5,ticker:"GRSE",type:"BUY",cat:"Market",conf:70,date:"1 Jan 2027",title:"Lowest P/E in the Universe",detail:"GRSE trades at about 29x trailing earnings, the lowest of the 25 stocks, with a ₹44,846 Cr order book after the NGC award. Consensus ₹2,640 (12 Buy, 6 Hold, 3 Sell)."},{id:6,ticker:"CYIENTDLM",type:"HOLD",cat:"Market",conf:58,date:"1 Jan 2027",title:"Second FY27 Guidance Cut; Shares Down About 30%",detail:"Cyient DLM cut FY27 revenue-growth guidance to 20-25% (from 25-30%) and EBITDA-margin guidance to 7.5-8% (from 9-10%) on 24 December, citing raw-material shortages; the stock fell about 30% to ₹652.90 by 1 January. JPMorgan is Underweight (₹530) and Kotak Sell (₹710); consensus ₹706 (5 Buy, 1 Hold, 4 Sell)."},{id:7,ticker:"BDL",type:"HOLD",cat:"Gov",conf:62,date:"1 Jan 2027",title:"QRSAM Still the Largest Pending Award",detail:"The ~₹30,000 Cr QRSAM order (BEL as lead) is still unsigned as of December 2026, though DRDO transferred the technology to BEL on 12 December; BDL, Astra Microwave and Apollo Micro are expected to benefit once it is placed. BDL's order book was ₹27,706 Cr at 31 October."},{id:8,ticker:"DCXINDIA",type:"REDUCE",cat:"Market",conf:55,date:"1 Jan 2027",title:"Loss-Making on a Trailing Basis",detail:"DCX Systems has a trailing twelve-month loss, so its P/E is not meaningful, and it trades near book value (about 1.1x). Consensus ₹155 with 8 Sell ratings out of 20."}];
-function PortfolioView({onAskAI,stocks,histData,histStatus,signals,aiStatus}){
+const SIGNALS_STATIC=[{id:1,ticker:"HAL",type:"BUY",cat:"Gov",conf:78,date:"1 Jan 2027",title:"IAF Clears Tejas Mk1A; First Jets Due in January",detail:"The IAF cleared Tejas Mk1A induction in December and the first jets are expected to be handed over in early January; HAL has 16 GE F404 engines and 25+ airframes ready. HAL failed to qualify for the AMCA prototype contract, and the stock fell about 5% between 24 December and 1 January. Consensus ₹6,125 (18 Buy, 7 Hold, 3 Sell)."},{id:2,ticker:"BHARATFORG",type:"BUY",cat:"Gov",conf:74,date:"1 Jan 2027",title:"Named L1 for the ₹15,000 Cr AMCA Programme",detail:"A consortium led by Bharat Forge, with BEML and Data Patterns, was notified as the lowest bidder to build five AMCA prototypes and a structural test specimen (disclosed 25 December); the purchase order will go to a new consortium company. Nomura targets ₹2,121 (8 December); consensus ₹2,390."},{id:3,ticker:"BEL",type:"BUY",cat:"Gov",conf:72,date:"1 Jan 2027",title:"₹1,035 Cr of Orders; QRSAM Licences Received",detail:"BEL disclosed ₹1,035 Cr of fresh orders since 10 December, which likely already includes the ₹440 Cr contract for two Shakti EW suites signed on 22 December, and DRDO handed it the QRSAM and Pralay technology licences on 12 December; the ~₹30,000 Cr QRSAM order is still unsigned. Order book ₹68,717 Cr at Q2 FY27; consensus ₹500."},{id:4,ticker:"MAZDOCK",type:"HOLD",cat:"Geo",conf:66,date:"2 Jan 2027",title:"Renewed Strikes and a Tanker Ban Raise the Maritime-Security Case",detail:"The US and Israel resumed major strikes on Iran on 1-2 January and the IRGC says tankers may not dock at Gulf terminals from 2 January, after a drone strike near Hormuz killed an Indian seafarer on 28 December; naval, escort and mine-countermeasure spending stays a priority. Mazagon Dock is among the cheapest stocks in the universe at about 31x trailing earnings; consensus ₹2,375."},{id:5,ticker:"GRSE",type:"BUY",cat:"Market",conf:70,date:"1 Jan 2027",title:"Lowest P/E in the Universe",detail:"GRSE trades at about 29x trailing earnings, the lowest of the 25 stocks, with a ₹44,846 Cr order book after the NGC award. Consensus ₹2,640 (12 Buy, 6 Hold, 3 Sell)."},{id:6,ticker:"CYIENTDLM",type:"HOLD",cat:"Market",conf:58,date:"1 Jan 2027",title:"Second FY27 Guidance Cut; Shares Down About 30%",detail:"Cyient DLM cut FY27 revenue-growth guidance to 20-25% (from 25-30%) and EBITDA-margin guidance to 7.5-8% (from 9-10%) on 24 December, citing raw-material shortages; the stock fell about 30% to ₹652.90 by 1 January. JPMorgan is Underweight (₹530) and Kotak Sell (₹710); consensus ₹706 (5 Buy, 1 Hold, 4 Sell)."},{id:7,ticker:"BDL",type:"HOLD",cat:"Gov",conf:62,date:"1 Jan 2027",title:"QRSAM Still the Largest Pending Award",detail:"The ~₹30,000 Cr QRSAM order (BEL as lead) is still unsigned as of December 2026, though DRDO transferred the technology to BEL on 12 December; BDL, Astra Microwave and Apollo Micro are expected to benefit once it is placed. BDL's order book was ₹27,706 Cr at 31 October."},{id:8,ticker:"DCXINDIA",type:"REDUCE",cat:"Market",conf:55,date:"1 Jan 2027",title:"Loss-Making on a Trailing Basis",detail:"DCX Systems has a trailing twelve-month loss, so its P/E is not meaningful, and it trades near book value (about 1.1x). Consensus ₹155 with 8 Sell ratings out of 20."}];
+/* ═══ US-IRAN THEME ═══════════════════════════════════════════════════════ */
+function LensChip({ticker,compact}){
+  const L=IRAN_LENS[ticker];if(!L)return null;const c=IRAN_CH[L.ch];
+  return(<span title={c.l+": "+L.n+(L.isr?". Israel-linked supply chain or customers.":"")} style={{display:"inline-flex",alignItems:"center",gap:4,background:c.c+"1f",color:c.c,borderRadius:5,fontSize:compact?9:10,fontWeight:600,padding:compact?"1px 6px":"2px 7px",whiteSpace:"nowrap"}}>{compact?c.s:c.l}{L.isr&&<span style={{color:A.orange,fontWeight:700}}>· ISR</span>}</span>);
+}
+function IranExposureBars({exp}){
+  const order=["AD","DR","MU","NV","LC","SC"].filter(k=>exp.by[k]>0);
+  return(<div>
+    <div style={{display:"flex",height:8,borderRadius:4,overflow:"hidden",background:A.card2}}>
+      {order.map(k=>(<div key={k} title={IRAN_CH[k].l+" "+exp.by[k].toFixed(1)+"%"} style={{width:exp.by[k]+"%",background:IRAN_CH[k].c}}/>))}
+    </div>
+    <div style={{display:"flex",gap:"6px 14px",flexWrap:"wrap",marginTop:8}}>
+      {order.map(k=>(<span key={k} style={{fontSize:11,color:A.t3,display:"flex",alignItems:"center",gap:5}}><span style={{width:8,height:8,borderRadius:2,background:IRAN_CH[k].c,display:"inline-block"}}/>{IRAN_CH[k].l} <b style={{color:A.t1,fontWeight:600}}>{exp.by[k].toFixed(1)}%</b></span>))}
+    </div>
+  </div>);
+}
+function IranBrief({stocks,onOpen}){
+  const W=IRAN_WATCH;
+  const exp=iranExposure(stocks.map(s=>({t:s.ticker,v:s.mktVal})));
+  return(
+    <div style={{background:"linear-gradient(135deg,rgba(255,69,58,0.14),rgba(255,159,10,0.06) 60%,transparent)",borderRadius:16,padding:"18px 22px",border:"1px solid rgba(255,69,58,0.35)"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:8}}>
+        <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+          <Flame size={15} color={A.red}/>
+          <span style={{background:"rgba(255,69,58,0.18)",color:A.red,border:"1px solid rgba(255,69,58,0.4)",borderRadius:5,fontSize:9,fontWeight:700,padding:"2px 7px",letterSpacing:"0.05em"}}>US-IRAN</span>
+          <span style={{fontSize:14,fontWeight:700,color:A.t1}}>{W.title}</span>
+          <span style={{fontSize:11,color:A.t4}}>As of {W.asOf}</span>
+        </div>
+        <button onClick={onOpen} style={{background:"transparent",border:"1px solid rgba(255,69,58,0.45)",color:A.red,borderRadius:20,fontSize:11,fontWeight:600,padding:"5px 12px",cursor:"pointer"}}>Open the conflict tracker →</button>
+      </div>
+      <p style={{fontSize:12.5,color:A.t2,lineHeight:1.6,marginBottom:12}}>{W.headline} {W.portfolio}</p>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:8,marginBottom:12}}>
+        {W.markets.map(m=>(<div key={m.k} style={{background:A.bg2,borderRadius:10,padding:"8px 12px",border:`1px solid ${A.sepLight}`}}><p style={{fontSize:10,color:A.t4}}>{m.k}</p><p style={{fontSize:15,fontWeight:700,color:A.t1,margin:"2px 0"}}>{m.v}</p><p style={{fontSize:10,color:A.t4,lineHeight:1.4}}>{m.n}</p></div>))}
+      </div>
+      <p style={{fontSize:11.5,color:A.t3,marginBottom:8,lineHeight:1.5}}>This portfolio by conflict channel (share of market value): <b style={{color:A.t1}}>{exp.dir.toFixed(0)}%</b> sits in direct channels (air defence, drones, munitions, naval) and <b style={{color:A.orange}}>{exp.isr.toFixed(0)}%</b> in names with Israel-linked supply chains or customers.</p>
+      <IranExposureBars exp={exp}/>
+    </div>
+  );
+}
+function IranTracker(){
+  const W=IRAN_WATCH;
+  const groups=IRAN_DIRECT.map(k=>({k,names:Object.keys(IRAN_LENS).filter(t=>IRAN_LENS[t].ch===k)}));
+  const isr=Object.keys(IRAN_LENS).filter(t=>IRAN_LENS[t].isr);
+  const Col=({items,tone,label,Icon})=>(<div style={{background:A.bg2,borderRadius:12,padding:"12px 14px",border:`1px solid ${A.sepLight}`}}>
+    <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:4}}><Icon size={13} color={tone}/><span style={{fontSize:11,fontWeight:700,color:tone,letterSpacing:"0.04em"}}>{label}</span></div>
+    {items.map((x,i)=>(<p key={i} style={{fontSize:12,color:A.t2,lineHeight:1.6,padding:"7px 0",borderBottom:i<items.length-1?"1px solid "+A.sepLight:"none"}}><span style={{color:A.t1,fontWeight:600}}>{x.t}. </span>{x.d} <span style={{color:A.t4,fontSize:10}}>({x.s})</span></p>))}
+  </div>);
+  return(
+    <div style={{background:A.card,borderRadius:16,border:"1px solid rgba(255,69,58,0.35)",padding:"18px 22px",marginBottom:18,position:"relative",overflow:"hidden"}}>
+      <div style={{position:"absolute",top:0,left:0,right:0,height:3,background:"linear-gradient(90deg,"+A.red+","+A.orange+",transparent)"}}/>
+      <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:8}}>
+        <Flame size={15} color={A.red}/>
+        <span style={{background:"rgba(255,69,58,0.18)",color:A.red,border:"1px solid rgba(255,69,58,0.4)",borderRadius:5,fontSize:9,fontWeight:700,padding:"2px 7px",letterSpacing:"0.05em"}}>US-IRAN CONFLICT TRACKER</span>
+        <span style={{fontSize:14,fontWeight:700,color:A.t1}}>{W.title}</span>
+        <span style={{fontSize:11,color:A.t4,marginLeft:"auto"}}>As of {W.asOf}</span>
+      </div>
+      <p style={{fontSize:13,color:A.t2,lineHeight:1.65,marginBottom:14}}>{W.headline}</p>
+      <div className="geo-card-grid" style={{display:"grid",gridTemplateColumns:"1.35fr 1fr",gap:12,marginBottom:12}}>
+        <Col items={W.verified} tone={A.green} label="CONFIRMED" Icon={CheckCircle}/>
+        <div style={{display:"flex",flexDirection:"column",gap:12}}>
+          <Col items={W.unconfirmed} tone={A.orange} label="UNCONFIRMED OR CLAIMED" Icon={AlertCircle}/>
+          <div style={{background:A.bg2,borderRadius:12,padding:"12px 14px",border:`1px solid ${A.sepLight}`}}>
+            <p style={{fontSize:11,fontWeight:700,color:A.blue,letterSpacing:"0.04em",marginBottom:6}}>DIPLOMACY</p>
+            <p style={{fontSize:12,color:A.t2,lineHeight:1.6}}>{W.diplomacy}</p>
+          </div>
+        </div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:8,marginBottom:12}}>
+        {W.markets.map(m=>(<div key={m.k} style={{background:A.bg2,borderRadius:10,padding:"8px 12px",border:`1px solid ${A.sepLight}`}}><p style={{fontSize:10,color:A.t4}}>{m.k}</p><p style={{fontSize:15,fontWeight:700,color:A.t1,margin:"2px 0"}}>{m.v}</p><p style={{fontSize:10,color:A.t4,lineHeight:1.4}}>{m.n}</p></div>))}
+      </div>
+      <p style={{fontSize:12,color:A.t2,lineHeight:1.65,marginBottom:12}}><span style={{color:A.t1,fontWeight:600}}>India and markets. </span>{W.india}</p>
+      <div className="geo-card-grid" style={{display:"grid",gridTemplateColumns:"1.35fr 1fr",gap:12}}>
+        <div style={{background:A.bg2,borderRadius:12,padding:"12px 14px",border:`1px solid ${A.sepLight}`}}>
+          <p style={{fontSize:11,fontWeight:700,color:A.teal,letterSpacing:"0.04em",marginBottom:8}}>DEFENCE READ-THROUGH BY CHANNEL</p>
+          {groups.map(g=>(<div key={g.k} style={{marginBottom:9}}>
+            <p style={{fontSize:12,color:A.t1,fontWeight:600,marginBottom:3}}><span style={{display:"inline-block",width:8,height:8,borderRadius:2,background:IRAN_CH[g.k].c,marginRight:6}}/>{IRAN_CH[g.k].l} <span style={{color:A.t4,fontWeight:400,fontSize:11}}>· {IRAN_CH[g.k].d}</span></p>
+            <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>{g.names.map(t=>(<span key={t} title={IRAN_LENS[t].n} style={{background:"rgba(10,132,255,0.12)",color:A.blue,borderRadius:6,fontSize:10,fontWeight:600,padding:"2px 7px"}}>{t}</span>))}</div>
+          </div>))}
+          <p style={{fontSize:11,color:A.t3,lineHeight:1.55,marginTop:4}}><span style={{color:A.orange,fontWeight:600}}>Israel-linked supply chain or customers: </span>{isr.join(", ")}. Long-cycle platforms and the aero supply chain are indirect; the Screener and Drill-Down tabs tag every name.</p>
+        </div>
+        <div style={{background:A.bg2,borderRadius:12,padding:"12px 14px",border:`1px solid ${A.sepLight}`}}>
+          <p style={{fontSize:11,fontWeight:700,color:A.yellow,letterSpacing:"0.04em",marginBottom:6}}>WHAT TO WATCH</p>
+          {W.watch.map((w,i)=>(<p key={i} style={{fontSize:12,color:A.t2,lineHeight:1.55,padding:"4px 0"}}>{i+1}. {w}</p>))}
+        </div>
+      </div>
+      <p style={{fontSize:10.5,color:A.t4,lineHeight:1.5,marginTop:10}}>Confirmed items are attributed to officials, agencies or verified reporting; claims are labelled as such. Channel tags are an analytical mapping of each company’s business lines, not a forecast. Analysis for information, not a recommendation.</p>
+    </div>
+  );
+}
+
+function PortfolioView({onAskAI,onOpenGeo,stocks,histData,histStatus,signals,aiStatus}){
   const totValP=stocks.reduce((a,s)=>a+s.mktVal,0);
   const stocksWt=stocks.map(s=>({...s,wt:(s.mktVal/totValP)*100}));
   const [sigFilter,setSigFilter]=useState("All");
@@ -701,6 +893,8 @@ function PortfolioView({onAskAI,stocks,histData,histStatus,signals,aiStatus}){
           <ChevronRight size={16}/>
         </div>
       </div>
+      {/* US-Iran brief */}
+      <IranBrief stocks={stocks} onOpen={onOpenGeo}/>
       {/* Chart */}
       <div style={{background:A.card,borderRadius:16,padding:"22px 24px",border:`1px solid ${A.sepLight}`}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
@@ -774,13 +968,16 @@ function ScreenerView({stocks}){
   const [peMax,setPeMax]=useState(300);
   const [retMin,setRetMin]=useState(-100);
   const [sectorF,setSectorF]=useState("All");
+  const [lensF,setLensF]=useState("All");
   const sectors=["All",...new Set(stocks.map(s=>s.sector))];
+  const lensOpts=[["All","All"],["DIRECT","Direct channels"],...Object.entries(IRAN_CH).map(([k,c])=>[k,c.s]),["ISR","Israel-linked"]];
+  const lensOk=t=>{const L=IRAN_LENS[t];if(lensF==="All")return true;if(!L)return false;if(lensF==="DIRECT")return IRAN_DIRECT.includes(L.ch);if(lensF==="ISR")return !!L.isr;return L.ch===lensF;};
   const toggleSort=k=>{if(sortKey===k)setSortAsc(!sortAsc);else{setSortKey(k);setSortAsc(false);}};
   // P/E is flagged orange above the universe's market-cap-weighted P/E (total market cap / total earnings), computed live.
   const peAvg=(()=>{const r=stocks.filter(s=>s.pe!=null&&s.pe>0);return r.length?r.reduce((t,s)=>t+s.mc,0)/r.reduce((t,s)=>t+s.mc/s.pe,0):SECT_PE_AVG;})();
-  const filtered=stocks.filter(s=>(s.pe==null||peMax>=300||s.pe<=peMax)&&s.ret>=retMin&&(sectorF==="All"||s.sector===sectorF)).sort((a,b)=>{const av=a[sortKey]==null?(sortAsc?Infinity:-Infinity):a[sortKey];const bv=b[sortKey]==null?(sortAsc?Infinity:-Infinity):b[sortKey];return sortAsc?(av-bv):(bv-av);});
-  const cols=[{k:"ticker",l:"Ticker",s:false},{k:"name",l:"Company",s:false},{k:"sector",l:"Sector",s:false},{k:"px",l:"Price"},{k:"day",l:"Today %"},{k:"pe",l:"P/E"},{k:"pb",l:"P/B"},{k:"roe",l:"ROE %"},{k:"mc",l:"Mkt Cap"},{k:"ob",l:"Order Book"},{k:"ret",l:"Return"}];
-  const Hdr=({col})=>(<th onClick={col.s===false?null:()=>toggleSort(col.k)} style={{padding:"10px 14px",textAlign:["ticker","name","sector"].includes(col.k)?"left":"right",fontSize:11,color:sortKey===col.k?A.blue:A.t3,fontWeight:500,cursor:col.s===false?"default":"pointer",whiteSpace:"nowrap",userSelect:"none"}}>{col.l}{sortKey===col.k?(sortAsc?" ↑":" ↓"):""}</th>);
+  const filtered=stocks.filter(s=>(s.pe==null||peMax>=300||s.pe<=peMax)&&s.ret>=retMin&&(sectorF==="All"||s.sector===sectorF)&&lensOk(s.ticker)).sort((a,b)=>{const av=a[sortKey]==null?(sortAsc?Infinity:-Infinity):a[sortKey];const bv=b[sortKey]==null?(sortAsc?Infinity:-Infinity):b[sortKey];return sortAsc?(av-bv):(bv-av);});
+  const cols=[{k:"ticker",l:"Ticker",s:false},{k:"name",l:"Company",s:false},{k:"sector",l:"Sector",s:false},{k:"lens",l:"Iran lens",s:false},{k:"px",l:"Price"},{k:"day",l:"Today %"},{k:"pe",l:"P/E"},{k:"pb",l:"P/B"},{k:"roe",l:"ROE %"},{k:"mc",l:"Mkt Cap"},{k:"ob",l:"Order Book"},{k:"ret",l:"Return"}];
+  const Hdr=({col})=>(<th onClick={col.s===false?null:()=>toggleSort(col.k)} style={{padding:"10px 14px",textAlign:["ticker","name","sector","lens"].includes(col.k)?"left":"right",fontSize:11,color:sortKey===col.k?A.blue:A.t3,fontWeight:500,cursor:col.s===false?"default":"pointer",whiteSpace:"nowrap",userSelect:"none"}}>{col.l}{sortKey===col.k?(sortAsc?" ↑":" ↓"):""}</th>);
   return(
     <div className="view-pad" style={{padding:"24px 28px"}}>
       <div className="filter-bar" style={{background:A.card,borderRadius:14,padding:"16px 20px",border:`1px solid ${A.sepLight}`,marginBottom:16,display:"flex",gap:24,alignItems:"center",flexWrap:"wrap"}}>
@@ -792,15 +989,19 @@ function ScreenerView({stocks}){
         <div style={{display:"flex",alignItems:"center",gap:8}}><span style={{fontSize:12,color:A.t3}}>Max P/E</span><input type="range" min={20} max={300} step={10} value={peMax} onChange={e=>setPeMax(+e.target.value)} style={{accentColor:A.blue,width:80}} aria-label="Maximum P/E"/><span style={{fontSize:12,color:A.blue,minWidth:30}}>{peMax>=300?"Any":peMax+"x"}</span></div>
         <div style={{display:"flex",alignItems:"center",gap:8}}><span style={{fontSize:12,color:A.t3}}>Min Return</span><input type="range" min={-50} max={100} value={retMin} onChange={e=>setRetMin(+e.target.value)} style={{accentColor:A.blue,width:80}}/><span style={{fontSize:12,color:A.blue,minWidth:40}}>{retMin}%</span></div>
         <span style={{marginLeft:"auto",fontSize:12,color:A.t4}}>{filtered.length}/{stocks.length} stocks</span>
+        <div style={{display:"flex",alignItems:"center",gap:8,flexBasis:"100%"}}>
+          <span style={{fontSize:12,color:A.red,flexShrink:0,fontWeight:600}}>Iran lens</span>
+          <div style={{display:"flex",gap:5,flexWrap:"nowrap",overflowX:"auto",WebkitOverflowScrolling:"touch",paddingBottom:2}}>{lensOpts.map(([k,l])=>(<button key={k} onClick={()=>setLensF(k)} style={{padding:"4px 11px",borderRadius:20,border:`1px solid ${lensF===k?A.red:A.sep}`,background:lensF===k?"rgba(255,69,58,0.14)":"transparent",color:lensF===k?A.red:A.t3,fontSize:11,cursor:"pointer",whiteSpace:"nowrap",flexShrink:0}}>{l}</button>))}</div>
+        </div>
       </div>
       <div style={{background:A.card,borderRadius:16,border:`1px solid ${A.sepLight}`,overflow:"hidden"}}>
         <div style={{overflowX:"auto"}}>
-          <table style={{width:"100%",borderCollapse:"collapse",minWidth:900}}>
+          <table style={{width:"100%",borderCollapse:"collapse",minWidth:1000}}>
             <thead><tr style={{borderBottom:`1px solid ${A.sepLight}`}}>{cols.map(c=>(<Hdr key={c.k} col={c}/>))}</tr></thead>
-            <tbody>{filtered.map((s,i)=>{const c=CONSENSUS[s.ticker];const upside=c?((c.target-s.px)/s.px)*100:null;return(<tr key={s.ticker} style={{borderBottom:`1px solid ${A.sepLight}`,background:i%2===0?"transparent":"rgba(255,255,255,0.018)"}}><td style={{padding:"11px 14px"}}><span style={{color:A.blue,fontSize:13,fontWeight:600}}>{s.ticker}</span></td><td style={{padding:"11px 14px",color:A.t1,fontSize:12,whiteSpace:"nowrap"}}>{s.name}</td><td style={{padding:"11px 14px"}}><span style={{background:"rgba(10,132,255,0.1)",color:A.blue,borderRadius:5,fontSize:10,padding:"2px 7px"}}>{s.sector}</span></td><td style={{padding:"11px 14px",color:A.t1,fontSize:12,textAlign:"right"}}>{money(s.px)}</td><td style={{padding:"11px 14px",textAlign:"right"}}><span style={{color:s.day>=0?A.green:A.red,fontSize:12}}>{pct(s.day)}</span></td><td style={{padding:"11px 14px",textAlign:"right"}}><span style={{color:s.pe!=null&&s.pe>peAvg?A.orange:s.pe==null?A.t4:A.green,fontSize:12,fontWeight:500}}>{s.pe==null?"NM":s.pe+"x"}</span></td><td style={{padding:"11px 14px",color:A.t2,fontSize:12,textAlign:"right"}}>{s.pb}x</td><td style={{padding:"11px 14px",color:A.t2,fontSize:12,textAlign:"right"}}>{s.roe}%</td><td style={{padding:"11px 14px",color:A.t2,fontSize:12,textAlign:"right"}}>{crFmt(s.mc)}</td><td style={{padding:"11px 14px",color:A.t2,fontSize:12,textAlign:"right"}}>{crFmt(s.ob)}</td><td style={{padding:"11px 14px",textAlign:"right"}}><div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:6}}><span style={{color:s.ret>=0?A.green:A.red,fontSize:12,fontWeight:500}}>{pct(s.ret)}</span>{upside!==null&&<span style={{color:upside>0?A.teal:A.red,fontSize:10,background:"rgba(50,173,230,0.1)",borderRadius:4,padding:"1px 6px"}}>TP {pct(upside)}</span>}</div></td></tr>);})}</tbody>
+            <tbody>{filtered.map((s,i)=>{const c=CONSENSUS[s.ticker];const upside=c?((c.target-s.px)/s.px)*100:null;return(<tr key={s.ticker} style={{borderBottom:`1px solid ${A.sepLight}`,background:i%2===0?"transparent":"rgba(255,255,255,0.018)"}}><td style={{padding:"11px 14px"}}><span style={{color:A.blue,fontSize:13,fontWeight:600}}>{s.ticker}</span></td><td style={{padding:"11px 14px",color:A.t1,fontSize:12,whiteSpace:"nowrap"}}>{s.name}</td><td style={{padding:"11px 14px"}}><span style={{background:"rgba(10,132,255,0.1)",color:A.blue,borderRadius:5,fontSize:10,padding:"2px 7px"}}>{s.sector}</span></td><td style={{padding:"11px 8px"}}><LensChip ticker={s.ticker} compact/></td><td style={{padding:"11px 14px",color:A.t1,fontSize:12,textAlign:"right"}}>{money(s.px)}</td><td style={{padding:"11px 14px",textAlign:"right"}}><span style={{color:s.day>=0?A.green:A.red,fontSize:12}}>{pct(s.day)}</span></td><td style={{padding:"11px 14px",textAlign:"right"}}><span style={{color:s.pe!=null&&s.pe>peAvg?A.orange:s.pe==null?A.t4:A.green,fontSize:12,fontWeight:500}}>{s.pe==null?"NM":s.pe+"x"}</span></td><td style={{padding:"11px 14px",color:A.t2,fontSize:12,textAlign:"right"}}>{s.pb}x</td><td style={{padding:"11px 14px",color:A.t2,fontSize:12,textAlign:"right"}}>{s.roe}%</td><td style={{padding:"11px 14px",color:A.t2,fontSize:12,textAlign:"right",whiteSpace:"nowrap"}}>{crFmt(s.mc)}</td><td style={{padding:"11px 14px",color:A.t2,fontSize:12,textAlign:"right",whiteSpace:"nowrap"}}>{crFmt(s.ob)}</td><td style={{padding:"11px 14px",textAlign:"right"}}><div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:6}}><span style={{color:s.ret>=0?A.green:A.red,fontSize:12,fontWeight:500}}>{pct(s.ret)}</span>{upside!==null&&<span style={{color:upside>0?A.teal:A.red,fontSize:10,background:"rgba(50,173,230,0.1)",borderRadius:4,padding:"1px 6px"}}>TP {pct(upside)}</span>}</div></td></tr>);})}</tbody>
           </table>
         </div>
-        <p style={{fontSize:11,color:A.t4,lineHeight:1.6,padding:"10px 16px 14px"}}>Market cap and order book in ₹ crore (L Cr = lakh crore). Order book is each company's latest disclosure: 30 Sep 2026 for most, HAL 31 Mar 2026, BEML Dec 2026 (crossed ₹22,000 Cr), Paras Mar 2025; Avantel and Axiscades are management's ~₹1,000 Cr estimates; PTC and Dynamatic do not disclose a total order book (n/d). P/E, P/B and market cap move with the live price between results.</p>
+        <p style={{fontSize:11,color:A.t4,lineHeight:1.6,padding:"10px 16px 14px"}}>Market cap and order book in ₹ crore (L Cr = lakh crore). Order book is each company's latest disclosure: 30 Sep 2026 for most, HAL 31 Mar 2026, BEML Dec 2026 (crossed ₹22,000 Cr), Paras Mar 2025; Avantel and Axiscades are management's ~₹1,000 Cr estimates; PTC and Dynamatic do not disclose a total order book (n/d). P/E, P/B and market cap move with the live price between results. Iran lens: the channel through which the US-Iran war reaches each company (ISR = Israel-linked supply chain or customers); an analytical mapping, not a forecast.</p>
       </div>
     </div>
   );
@@ -811,12 +1012,13 @@ function EntryCalcView({stocks}){
   const [budget,setBudget]=useState(500000);
   const [profile,setProfile]=useState("Moderate");
   const PROFILES={
-    Conservative:{weights:{HAL:0.30,BEL:0.25,MAZDOCK:0.20,COCHINSHIP:0.15,GRSE:0.10},risk:"Lower volatility. PSU heavyweights with steady order books.",upside:18},
-    Moderate:{weights:{HAL:0.22,BEL:0.15,MAZDOCK:0.18,GRSE:0.12,ZENTEC:0.10,BDL:0.13,COCHINSHIP:0.10},risk:"Balanced mix of large-caps and quality mid-caps.",upside:28},
-    Aggressive:{weights:{ZENTEC:0.15,PARAS:0.15,DATAPATTNS:0.15,BDL:0.15,MAZDOCK:0.15,GRSE:0.12,HAL:0.13},risk:"Higher volatility mid-caps with greater upside potential.",upside:42},
+    // Upside is no longer a fixed label: it is computed below from the Consensus targets and the live price.
+    Conservative:{weights:{HAL:0.30,BEL:0.25,MAZDOCK:0.20,COCHINSHIP:0.15,GRSE:0.10},risk:"Lower volatility. PSU heavyweights with steady order books."},
+    Moderate:{weights:{HAL:0.22,BEL:0.15,MAZDOCK:0.18,GRSE:0.12,ZENTEC:0.10,BDL:0.13,COCHINSHIP:0.10},risk:"Balanced mix of large-caps and quality mid-caps."},
+    Aggressive:{weights:{ZENTEC:0.15,PARAS:0.15,DATAPATTNS:0.15,BDL:0.15,MAZDOCK:0.15,GRSE:0.12,HAL:0.13},risk:"Higher-volatility mid-caps on richer valuations."},
   };
   const prof=PROFILES[profile];
-  const allocation=Object.entries(prof.weights).map(([ticker,w])=>{
+  const allocation=Object.entries(prof.weights).filter(([t])=>stocks.some(x=>x.ticker===t)).map(([ticker,w])=>{
     const s=stocks.find(x=>x.ticker===ticker);
     const c=CONSENSUS[ticker];
     const amount=budget*w;
@@ -825,6 +1027,10 @@ function EntryCalcView({stocks}){
     return{ticker,name:s.name,weight:w,amount,shares,px:s.px,invested,target:c?.target,upside:c?((c.target-s.px)/s.px)*100:null};
   });
   const totalInvested=allocation.reduce((a,x)=>a+x.invested,0);
+  const upRows=allocation.filter(x=>x.upside!=null&&x.invested>0);
+  const wUp=upRows.length?upRows.reduce((t,x)=>t+x.upside*x.invested,0)/upRows.reduce((t,x)=>t+x.invested,0):null;
+  const fmtUp=v=>v==null?"n/a":(v>=0?"+":"")+v.toFixed(1)+"%";
+  const calcExp=iranExposure(allocation.map(x=>({t:x.ticker,v:x.invested})));
   return(
     <div style={{padding:"24px 28px"}}>
       <div className="calc-grid" style={{display:"grid",gridTemplateColumns:"min(380px,100%) 1fr",gap:20}}>
@@ -833,8 +1039,8 @@ function EntryCalcView({stocks}){
             <p style={{fontSize:13,fontWeight:600,color:A.t1,marginBottom:18}}>Investment Parameters</p>
             <div style={{marginBottom:20}}>
               <p style={{fontSize:12,color:A.t3,marginBottom:8}}>Budget (₹)</p>
-              <input type="number" value={budget} onChange={e=>setBudget(+e.target.value)} style={{width:"100%",background:A.card2,border:`1px solid ${A.sep}`,borderRadius:10,padding:"10px 14px",color:A.t1,fontSize:16,fontWeight:600,outline:"none"}}/>
-              <input type="range" min={50000} max={5000000} step={50000} value={budget} onChange={e=>setBudget(+e.target.value)} style={{width:"100%",marginTop:10,accentColor:A.blue}}/>
+              <input type="number" value={budget} onChange={e=>setBudget(Math.max(0,+e.target.value||0))} style={{width:"100%",background:A.card2,border:`1px solid ${A.sep}`,borderRadius:10,padding:"10px 14px",color:A.t1,fontSize:16,fontWeight:600,outline:"none"}}/>
+              <input type="range" min={50000} max={5000000} step={50000} value={budget} onChange={e=>setBudget(Math.max(0,+e.target.value||0))} style={{width:"100%",marginTop:10,accentColor:A.blue}}/>
               <div style={{display:"flex",justifyContent:"space-between",marginTop:4}}>{["₹50K","₹5L","₹25L","₹50L"].map(l=>(<span key={l} style={{fontSize:10,color:A.t4}}>{l}</span>))}</div>
             </div>
             <div style={{marginBottom:20}}>
@@ -843,21 +1049,28 @@ function EntryCalcView({stocks}){
             </div>
             <div style={{padding:"14px 16px",background:A.bg2,borderRadius:12,border:`1px solid ${A.sepLight}`}}>
               <p style={{fontSize:11,color:A.t3,marginBottom:4}}>{prof.risk}</p>
-              <p style={{fontSize:13,color:A.teal,fontWeight:600,marginTop:6}}>Estimated upside: +{prof.upside}% over 12–18M</p>
+              <p style={{fontSize:13,color:wUp==null?A.t3:wUp>=0?A.teal:A.red,fontWeight:600,marginTop:6}}>Consensus-implied upside: {fmtUp(wUp)}</p>
+              <p style={{fontSize:10.5,color:A.t4,marginTop:4,lineHeight:1.5}}>Invested-weighted, from the analyst targets on the Consensus tab (12-month horizon) at today’s prices; not a forecast or a guarantee.</p>
             </div>
           </div>
           <div style={{background:A.card,borderRadius:16,padding:18,border:`1px solid ${A.sepLight}`}}>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
-              {[["Stocks",allocation.length],["Total Invest",inr(totalInvested)],["Remaining",inr(budget-totalInvested)],["Avg Upside","+"+(allocation.filter(a=>a.upside).reduce((s,a)=>s+a.upside,0)/allocation.filter(a=>a.upside).length|0)+"%"]].map(([l,v])=>(<div key={l} style={{background:A.bg2,borderRadius:10,padding:"12px 14px"}}><p style={{fontSize:10,color:A.t4,marginBottom:4}}>{l}</p><p style={{fontSize:16,fontWeight:700,color:A.t1}}>{v}</p></div>))}
+              {[["Stocks",allocation.length],["Total Invest",inr(totalInvested)],["Remaining",inr(budget-totalInvested)],["Wtd Upside",fmtUp(wUp)]].map(([l,v])=>(<div key={l} style={{background:A.bg2,borderRadius:10,padding:"12px 14px"}}><p style={{fontSize:10,color:A.t4,marginBottom:4}}>{l}</p><p style={{fontSize:16,fontWeight:700,color:A.t1}}>{v}</p></div>))}
             </div>
           </div>
         </div>
         <div style={{background:A.card,borderRadius:16,border:`1px solid ${A.sepLight}`,overflow:"hidden"}}>
           <div style={{padding:"16px 22px",borderBottom:`1px solid ${A.sepLight}`}}><p style={{fontSize:13,fontWeight:600,color:A.t1}}>Suggested Allocation · {profile} Profile</p></div>
-          <table style={{width:"100%",borderCollapse:"collapse"}}>
-            <thead><tr style={{borderBottom:`1px solid ${A.sepLight}`}}>{["Ticker","Company","Weight","Amount","Shares","Entry","Target","Upside"].map(h=>(<th key={h} style={{padding:"10px 16px",textAlign:["Ticker","Company"].includes(h)?"left":"right",fontSize:11,color:A.t3,fontWeight:500}}>{h}</th>))}</tr></thead>
-            <tbody>{allocation.map((a,i)=>(<tr key={a.ticker} style={{borderBottom:`1px solid ${A.sepLight}`,background:i%2===0?"transparent":"rgba(255,255,255,0.018)"}}><td style={{padding:"13px 16px"}}><span style={{color:A.blue,fontSize:13,fontWeight:600}}>{a.ticker}</span></td><td style={{padding:"13px 16px",color:A.t1,fontSize:12}}>{a.name}</td><td style={{padding:"13px 16px",textAlign:"right"}}><div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:6}}><div style={{width:40,height:3,background:A.sep,borderRadius:2}}><div style={{width:""+(a.weight*100)+"%",height:"100%",background:A.blue,borderRadius:2}}/></div><span style={{color:A.t2,fontSize:12}}>{(a.weight*100).toFixed(0)}%</span></div></td><td style={{padding:"13px 16px",color:A.t1,fontSize:13,fontWeight:600,textAlign:"right"}}>{inr(a.amount)}</td><td style={{padding:"13px 16px",color:A.t2,fontSize:12,textAlign:"right"}}>{a.shares}</td><td style={{padding:"13px 16px",color:A.t2,fontSize:12,textAlign:"right"}}>{money(a.px)}</td><td style={{padding:"13px 16px",color:A.teal,fontSize:12,fontWeight:500,textAlign:"right"}}>{a.target?money(a.target):"—"}</td><td style={{padding:"13px 16px",textAlign:"right"}}>{a.upside!=null?(<span style={{color:a.upside>0?A.green:A.red,fontSize:12,fontWeight:600}}>{pct(a.upside)}</span>):(<span style={{color:A.t4}}>—</span>)}</td></tr>))}</tbody>
+          <div style={{overflowX:"auto"}}>
+          <table style={{width:"100%",borderCollapse:"collapse",minWidth:640}}>
+            <thead><tr style={{borderBottom:`1px solid ${A.sepLight}`}}>{["Ticker","Company","Iran lens","Weight","Amount","Shares","Entry","Target","Upside"].map(h=>(<th key={h} style={{padding:"10px 10px",textAlign:["Ticker","Company","Iran lens"].includes(h)?"left":"right",fontSize:11,color:A.t3,fontWeight:500}}>{h}</th>))}</tr></thead>
+            <tbody>{allocation.map((a,i)=>(<tr key={a.ticker} style={{borderBottom:`1px solid ${A.sepLight}`,background:i%2===0?"transparent":"rgba(255,255,255,0.018)"}}><td style={{padding:"12px 10px"}}><span style={{color:A.blue,fontSize:13,fontWeight:600}}>{a.ticker}</span></td><td style={{padding:"12px 10px",color:A.t1,fontSize:12}}>{a.name}</td><td style={{padding:"12px 10px"}}><LensChip ticker={a.ticker} compact/></td><td style={{padding:"12px 10px",textAlign:"right"}}><div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:6}}><div style={{width:40,height:3,background:A.sep,borderRadius:2}}><div style={{width:""+(a.weight*100)+"%",height:"100%",background:A.blue,borderRadius:2}}/></div><span style={{color:A.t2,fontSize:12}}>{(a.weight*100).toFixed(0)}%</span></div></td><td style={{padding:"12px 10px",color:A.t1,fontSize:13,fontWeight:600,textAlign:"right"}}>{inr(a.amount)}</td><td style={{padding:"12px 10px",color:A.t2,fontSize:12,textAlign:"right"}}>{a.shares}</td><td style={{padding:"12px 10px",color:A.t2,fontSize:12,textAlign:"right"}}>{money(a.px)}</td><td style={{padding:"12px 10px",color:A.teal,fontSize:12,fontWeight:500,textAlign:"right"}}>{a.target?money(a.target):"—"}</td><td style={{padding:"12px 10px",textAlign:"right"}}>{a.upside!=null?(<span style={{color:a.upside>0?A.green:A.red,fontSize:12,fontWeight:600}}>{pct(a.upside)}</span>):(<span style={{color:A.t4}}>—</span>)}</td></tr>))}</tbody>
           </table>
+          </div>
+          <div style={{padding:"12px 22px 16px",borderTop:`1px solid ${A.sepLight}`}}>
+            <p style={{fontSize:11.5,color:A.t3,lineHeight:1.55,marginBottom:8}}><span style={{color:A.red,fontWeight:600}}>US-Iran lens: </span>{calcExp.dir.toFixed(0)}% of this allocation sits in direct conflict channels (air defence, drones, munitions, naval) and {calcExp.isr.toFixed(0)}% in names with Israel-linked supply chains or customers. A war premium can fade quickly in a settlement, so size positions on execution and valuation, not headlines.</p>
+            <IranExposureBars exp={calcExp}/>
+          </div>
         </div>
       </div>
     </div>
@@ -867,7 +1080,9 @@ function EntryCalcView({stocks}){
 /* ═══ WHY DEFENCE NOW ══════════════════════════════════════════════════════ */
 function WhyDefenceView(){
   const THESIS=[
-    {icon:"🛢️",color:A.orange, title:"US Weighs New Strikes as Tehran Calls Regional Talks; Tanker War Carries Into 2027",stat:"Brent ~$90 · CPI 6.17% · RBI 6.00% · 1 Jan 2027",body:"The US-Iran standoff entered 2027 on edge. President Trump said on 31 December that no new strike was imminent but that no decision had been made on resuming major operations, and Brent jumped more than 5% to nearly $90 that day on reports of renewed strikes, ending 2026 with its biggest annual gain since 2021. Iranian forces claimed seven to nine tankers hit their mines on 31 December (unverified), both sides denied reports of US strikes after blasts near Bandar Abbas and Isfahan on 1 January, and Tehran plans to host five regional foreign ministers on 3 January while a US offer of direct talks, sent by Vice President Vance and co-signed by Treasury Secretary Bessent, goes unanswered. Shipping has borne the brunt: December was the most damaging month since the war began, a drone strike on the MV Ocean Freedom on 28 December killed an Indian seafarer (India's MEA condemned it), and IMO counts 187 attacks and 33 seafarer deaths across the region. At home, November CPI of 6.17% and a rupee near 93.6 per dollar keep the RBI cautious after its 4 December hike to 6.00% (next review in February; December CPI is due on 12 January), and the Nifty 50 ended 2026 down about 3.1%, its first annual loss since 2015, as FPIs withdrew roughly ₹1.06 lakh crore from equities. Defence demand stays capex and policy driven and largely rate-insensitive, but leadership within the sector is rotating: the AMCA prototype contract went to a private consortium (Bharat Forge, BEML and Data Patterns) rather than HAL, the IAF is preparing to take its first Tejas Mk1A jets, and Cyient DLM's guidance cut was a reminder that for some suppliers supply chains, not order books, are now the binding constraint."},
+    {icon:"🔥",color:A.red,    title:"The US and Israel Resume the War on Iran: What Changes for Indian Defence",stat:"Brent $90.33 · WTI +~8% weekend · 2 Jan 2027",body:"The three-month lull ended late on 1 January, when the US and Israel launched a new wave of strikes that Trump described as ‘double Epic Fury’. CENTCOM says operations against the IRGC are ongoing, Israeli and US officials say Supreme Leader Mojtaba Khamenei was targeted (his fate is unconfirmed), and Iran has answered with missiles and drones at Israel and at US-linked targets across the Gulf; an Indian national was killed by interception debris in Dubai, and the IRGC has barred tankers from Gulf terminals from 2 January. Markets price it from Monday: WTI rose nearly 8% in weekend trading after Brent settled at $90.33 on 31 December, and analysts see $100 as possible. For India that means a wider import bill, a weaker rupee and stickier inflation (CPI 6.17%, repo 6.00%), which cap broad-market multiples. For defence the effect is sharper but uneven. The precedent is 2 March 2026, when the sector rose while the Nifty fell. The war's procurement lessons (layered air defence, counter-drone, munitions stockpiles, maritime security) map onto BEL, BDL, Astra Microwave, Data Patterns and Apollo Micro; Zen, Paras and ideaForge; Solar, Premier and Bharat Forge; and Mazagon, GRSE and Cochin. BEL and BDL also carry Israel-linked supply-chain risk. What the war does not change is the domestic pipeline that drives earnings: the FY27 capital budget, DAC clearances, QRSAM and Tejas Mk1A deliveries, all tested in the Q3 FY27 results from mid-January."},
+    {icon:"🧭",color:A.indigo, title:"Research: From Strikes to Order Books, How the Renewed Iran Campaign Reaches Indian Defence Earnings",stat:"Analysis · 2 Jan 2027",body:"Geopolitics moves defence stocks in days; it moves defence earnings over years, through four links. Spending: India's FY27 defence budget is a record ₹7.85 lakh crore (+15.2%) with capital outlay up about 20%, and the war keeps air defence, drones and munitions at the top of the list. Procurement: the DAC cleared about ₹2.12 lakh crore in late October after ~₹52,000 Cr in July, and the largest pending award is the ~₹30,000 Cr QRSAM order, for which DRDO handed BEL the technology licences on 12 December. Order books: BEL ₹68,717 Cr (Q2 FY27), BDL ₹27,706 Cr (31 Oct), GRSE ₹44,846 Cr and HAL about ₹2.5 lakh crore; Solar Industries added ₹3,400 Cr of export orders on 29 December and Premier Explosives ₹374.84 Cr of MoD countermeasures on 28 December. Earnings: conversion is the binding constraint. Mazagon Dock turned about 16.2% of its order book into revenue in the June quarter against BDL's 2.2%, so the same headline is worth far more to a fast executor than to a slow one. On that lens the platform's data point to three groups. Direct and reasonably valued: BEL (about 46x trailing earnings, consensus upside ~24%), Mazagon (~31x, ~28%) and GRSE (~29x, ~26%). Direct but priced for perfection: Data Patterns, Paras and Zen trade at roughly 78x to 116x with consensus targets near or below the price. Indirect: HAL and the aero supply chain, where Tejas deliveries matter far more than Iran. The risks are a quick settlement (the April to July truce showed how fast a war premium fades) and an oil shock that drags the whole market; both argue for owning execution rather than headlines. The Screener's Iran lens filters the universe by these channels. This is analysis for information, not a recommendation."},
+    {icon:"🛢️",color:A.orange, title:"Before the Strikes: US Weighed Options as the Tanker War Carried Into 2027",stat:"Brent ~$90 · CPI 6.17% · RBI 6.00% · 1 Jan 2027",body:"The US-Iran standoff entered 2027 on edge. President Trump said on 31 December that no new strike was imminent but that no decision had been made on resuming major operations, and Brent jumped more than 5% to nearly $90 that day on reports of renewed strikes, ending 2026 with its biggest annual gain since 2021. Iranian forces claimed that tankers hit their mines on 31 December (unverified), and a US offer of direct talks, sent by Vice President Vance and co-signed by Treasury Secretary Bessent, went unanswered. Shipping bore the brunt: December was the most damaging month since the war began, a drone strike on the MV Ocean Freedom on 28 December killed an Indian seafarer (India's MEA condemned it), and IMO counts 187 attacks and 33 seafarer deaths across the region. At home, November CPI of 6.17% keeps the RBI cautious after its 4 December hike to 6.00% (next review in February; December CPI is due on 12 January), and the Nifty 50 ended 2026 down about 3.1%, its first annual loss since 2015, as FPIs withdrew roughly ₹1.06 lakh crore from equities. Leadership within the sector was already rotating: the AMCA prototype contract went to a private consortium (Bharat Forge, BEML and Data Patterns) rather than HAL, the IAF is preparing to take its first Tejas Mk1A jets, and Cyient DLM's guidance cut was a reminder that for some suppliers supply chains, not order books, are now the binding constraint."},
     {icon:"🧭",color:A.blue,   title:"Research: The Tanker War's Read-Through for Indian Defence Portfolios",stat:"Analysis · 1 Jan 2027",body:"The US-Iran war has moved into a maritime phase, and that changes which parts of this portfolio it touches. Three channels matter. First, macro: Brent is near $90 (it began 2026 near $61 and peaked at about $118 on 31 March), November CPI is 6.17% and the RBI has hiked to 6.00%, which caps broad-market multiples; the Nifty ended 2026 down about 3.1%. Second, demand: a sustained campaign against tankers and LNG carriers, now with mines claimed near Hormuz and an Indian seafarer killed in a drone strike on 28 December, raises the priority of maritime security, mine countermeasures, naval air defence and electronic warfare. That is the work of Mazagon Dock, GRSE and Cochin Shipyard in shipbuilding and of BEL and BDL in sensors, EW and missiles; BEL's new Shakti EW suites for the Navy are a case in point. Third, valuation: the market is not paying up for that theme. On the platform's data the two naval shipbuilders are the cheapest stocks in the 25-name universe, GRSE at about 29x and Mazagon Dock at about 31x earnings against a universe median near 98x, with consensus upside of roughly 26% and 28%, while Cochin Shipyard (about 44x) carries the weakest earnings momentum after a ₹54 Cr Q2 profit. The main risk is a durable settlement: the April to July truce showed how quickly a war premium can fade (see the earlier note on whether peace deflates the defence trade), but the domestic order pipeline (the DAC's ~₹2.12 lakh crore clearance, Tejas Mk1A deliveries and the still-pending ₹30,000 Cr QRSAM award, for which DRDO handed BEL the technology licences on 12 December) does not depend on the conflict's path. This is analysis for information, not a recommendation."},
     {icon:"🎯",color:A.green,  title:"BEL's ₹30,000 Cr QRSAM Order: Still the Largest Pending Award, Supply Chain Readying",stat:"Largest pending award · Dec 2026",body:"The roughly ₹30,000 crore Quick Reaction Surface-to-Air Missile (QRSAM, 'Anant Shastra') contract remains the single largest pending award in the domestic pipeline. In July Motilal Oswal expected it within weeks, but BEL confirmed in November that no contract had yet been signed, attributing the delay to the scale and complexity of the project documentation rather than any manufacturing issue. BEL has started qualification testing and first-of-production-model work in advance so that execution can begin quickly once the order lands (the first production system is due within 18 months of signing), and reports suggest the MoD may split production between public and private players. When it is awarded, QRSAM-linked work should cascade through the supply chain: BDL for missiles, Astra Microwave for TR modules and EW subsystems (it has already received early sub-orders), and Apollo Micro Systems for on-board computers and navigation. In the meantime BEL's order flow continues in smaller tranches, including ₹1,035 crore of fresh orders disclosed on 23 December, a total that likely includes the ₹440 crore MoD contract signed the day before for two Shakti electronic-warfare suites for the Navy."},
     {icon:"⚖️",color:A.orange, title:"Analysts Still Split on Valuation: Antique Resets Targets, Kotak Stays Cautious",stat:"Broker targets · Dec 2026",body:"Brokerage views remain divided after the rally. Kotak's initiation calls (Sell on Mazagon Dock at ₹1,950 and on Solar Industries at ₹10,300) still sit at the low end of the range. Antique's 9 December update keeps Buy on most names but with reset targets (HAL ₹6,026, BEL ₹532, Mazagon ₹2,735, Solar ₹24,418, GRSE ₹3,135, BEML ₹2,332, BDL ₹1,493, Astra Microwave ₹2,000) and now rates Cochin Shipyard a Hold at ₹1,411. Jefferies (15 December) keeps HAL as its preferred pick at ₹6,800 and trimmed BDL to ₹1,240, while Choice (26 November) upgraded Data Patterns, Apollo Micro and DCX to Buy. The gap is about valuation rather than order books, so stock selection matters more than owning the sector, and the Q3 FY27 results from mid-January are the next test."},
@@ -901,7 +1116,7 @@ function WhyDefenceView(){
     <div style={{padding:"24px 28px"}}>
       <div style={{background:"linear-gradient(135deg,rgba(255,69,58,0.12),rgba(10,132,255,0.1),transparent)",borderRadius:18,padding:"20px 24px",border:"1px solid rgba(255,69,58,0.3)",marginBottom:20}}>
         <div style={{display:"flex",gap:12,alignItems:"center",marginBottom:8}}><Flame size={18} color={A.red}/><p style={{fontSize:15,fontWeight:700,color:A.t1}}>The Global Security Crisis & India's Defence Investment Case</p></div>
-        <p style={{fontSize:13,color:A.t2,lineHeight:1.75,maxWidth:1000}}>2026 has fundamentally rewritten the global security calculus. A full-scale US-Israel war against Iran, a 4th-year Russia-Ukraine conflict, an expanding Gaza front, and a credible Taiwan Strait threat have collectively made the 2010s' era of globalised peace irreversible. Global military spending has hit $2.65 trillion — growing at 8.6% CAGR. India, sitting at the intersection of every major flashpoint, is transforming from the world's largest arms importer to a serious defence exporter. The case for Indian defence stocks has never been stronger — and here is exactly why.</p>
+        <p style={{fontSize:13,color:A.t2,lineHeight:1.75,maxWidth:1000}}>2026 rewrote the global security calculus, and 2027 has opened with the US and Israel resuming major strikes on Iran. That war, a fifth year of fighting in Ukraine, a reignited Lebanon front and a credible Taiwan Strait threat have together ended the 2010s' era of globalised peace. Global military spending has hit $2.65 trillion and is growing at 8.6% a year. India, sitting at the intersection of every major flashpoint, is transforming from the world's largest arms importer to a serious defence exporter. The case for Indian defence stocks rests on that shift, and here is why.</p>
       </div>
       <div className="geo-card-grid" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
         {THESIS.map((t,i)=>(<div key={i} style={{background:A.card,borderRadius:16,padding:22,border:`1px solid ${A.sepLight}`,position:"relative",overflow:"hidden"}}><div style={{position:"absolute",top:0,left:0,right:0,height:2,background:"linear-gradient(90deg,"+t.color+",transparent)"}}/><div style={{display:"flex",alignItems:"flex-start",gap:14,marginBottom:12}}><span style={{fontSize:26,lineHeight:1}}>{t.icon}</span><div><p style={{fontSize:13,fontWeight:700,color:A.t1,marginBottom:4}}>{t.title}</p><span style={{background:"rgba(255,255,255,0.08)",color:t.color,borderRadius:6,fontSize:11,fontWeight:600,padding:"3px 9px"}}>{t.stat}</span></div></div><p style={{color:A.t2,fontSize:12,lineHeight:1.7}}>{t.body}</p></div>))}
@@ -980,6 +1195,7 @@ function ConsensusView({stocks,consensus,aiStatus}){
 function NewsView(){
   const [catF,setCatF]=useState("All");
   const [tickerF,setTickerF]=useState("All");
+  const [iranF,setIranF]=useState(false);
   const [liveNews,setLiveNews]=useState([]);
   const [newsStatus,setNewsStatus]=useState("loading");
   const cats=["All","GEOPO","ORDER","DEAL","BROKER","POLICY","BUDGET","MARKET","RESULTS","EXPORTS"];
@@ -1015,11 +1231,16 @@ function NewsView(){
   const cutoff=Date.now()-90*864e5;
   const staticNews=NEWS.filter(n=>!liveNews.some(l=>l.headline.slice(0,30)===n.headline.slice(0,30))).filter(n=>!liveNews.length||newsTime(n)>=cutoff).sort((a,b)=>newsTime(b)-newsTime(a));
   const allNews=[...liveNews,...staticNews];
-  const filtered=allNews.filter(n=>(catF==="All"||n.cat===catF)&&(tickerF==="All"||n.tickers.includes(tickerF)));
+  // US-Iran theme: anything on the war, Hormuz, the Gulf, Israel or oil, live or curated.
+  const IRAN_RX=/\biran|tehran|hormuz|irgc|khamenei|epic fury|west asia|persian gulf|gulf of oman|tanker|israel|brent|crude oil/i;
+  const isIran=n=>IRAN_RX.test((n.headline||"")+" "+(n.body||""));
+  const iranCount=allNews.filter(isIran).length;
+  const filtered=allNews.filter(n=>(catF==="All"||n.cat===catF)&&(tickerF==="All"||n.tickers.includes(tickerF))&&(!iranF||isIran(n)));
   return(
     <div style={{padding:"24px 28px"}}>
       <div style={{background:A.card,borderRadius:14,padding:"14px 18px",border:`1px solid ${A.sepLight}`,marginBottom:16}}>
         <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10}}>
+          <button onClick={()=>setIranF(!iranF)} title="Show only coverage of the US-Iran war, Hormuz, the Gulf and oil" style={{padding:"4px 12px",borderRadius:20,border:"1px solid "+(iranF?A.red:"rgba(255,69,58,0.45)"),background:iranF?"rgba(255,69,58,0.18)":"transparent",color:A.red,fontSize:11,cursor:"pointer",fontWeight:700}}>🔥 US-IRAN ({iranCount})</button>
           {cats.map(c=>(<button key={c} onClick={()=>setCatF(c)} style={{padding:"4px 12px",borderRadius:20,border:"1px solid "+(catF===c?(catColors[c]||A.blue):A.sep),background:catF===c?((catColors[c]||A.blue)+"22"):"transparent",color:catF===c?(catColors[c]||A.blue):A.t3,fontSize:11,cursor:"pointer",fontWeight:catF===c?600:400}}>{c}</button>))}
         </div>
         <div style={{display:"flex",gap:5,flexWrap:"wrap",alignItems:"center"}}>
@@ -1140,9 +1361,17 @@ function GeoView({geoCards,geoAiStatus}){
      title:"FY26 Results: HAL Order Book Record ₹2.54L Cr; BEL Tops ₹27,000 Cr Revenue",
      detail:"The FY26 earnings season confirmed the structural story. HAL posted a record order book of ₹2.54 lakh crore (up from ₹1.89L Cr) with ₹9,115 Cr standalone net profit (+9.1%) and guided FY27 to 10–12% revenue growth at 30–31% EBITDA margins. BEL delivered FY26 revenue of ₹27,480 Cr (+16.2%) and PAT of ₹6,048 Cr (+14.4%) on a ₹73,882 Cr order book with ~29% ROE. Execution — not order intake — is now the key variable.",
      tickers:["HAL","BEL"]},
-    {id:103,impact:"TANKER WAR",score:6,region:"Middle East",color:A.orange,date:"1 Jan 2027",hot:true,
-     title:"US Weighs New Strikes as Tehran Calls Regional Talks; the Hormuz Tanker War Carries Into 2027",
-     detail:"The US-Iran standoff entered 2027 on edge. President Trump said on 31 December that no new strike was imminent but that Iran was misbehaving, and told Axios no decision had been made on resuming major operations after his security officials reviewed options; Brent jumped more than 5% to nearly $90 that day on reports of renewed strikes. Iranian forces claimed that seven to nine tankers caught fire after hitting their mines on 31 December and warned ships off unauthorised routes (the claims could not be verified), and on 1 January both sides denied reports of US strikes after blasts were heard near Bandar Abbas, Qeshm and Isfahan, with CENTCOM calling them fake news. Tehran plans to host the foreign ministers of Saudi Arabia, Egypt, Turkey, Qatar and Pakistan on 3 January (attendance not yet confirmed), while a US offer of direct talks, sent by Vice President JD Vance and co-signed by Treasury Secretary Scott Bessent, remains unanswered as Iran restates seven conditions (including an end to the fighting and the naval blockade, oil-sanctions relief and the release of frozen assets). Shipping has borne the brunt: December was the most damaging month since the war began, a drone strike on the Antigua and Barbuda-flagged MV Ocean Freedom on 28 December killed Indian seafarer Tudar Bellarmine Fernando (India's MEA condemned it), and IMO figures put attacks on merchant ships across the region at 187, with 33 seafarer deaths. For India, firm crude, a rupee near 93.6 per dollar and November CPI of 6.17% keep the RBI cautious after its 4 December hike to 6.00%, and the Nifty 50 ended 2026 down about 3.1%, its first annual loss since 2015, as FPIs withdrew roughly ₹1.06 lakh crore from equities. Maritime security, mine countermeasures and air defence remain priority spending lines, while the AMCA award to a Bharat Forge-led consortium and the first Tejas Mk1A deliveries keep the domestic pipeline moving.",
+    {id:103,impact:"RENEWED WAR",score:9,region:"Middle East",color:A.red,date:"2 Jan 2027",hot:true,
+     title:"US and Israel Resume Major Strikes on Iran; Tehran Fires at Israel and Gulf States",
+     detail:"The war's three-month lull ended late on 1 January (US time). CENTCOM says major combat operations against the IRGC are ongoing after it dropped a GBU-43 ‘Mother of All Bombs’ on an IRGC-used island and destroyers fired Tomahawks; the IDF says more than 200 Israeli aircraft took part, Iran's Red Crescent reports strikes in at least 27 provinces, the IAEA says Iran reported attacks on Fordow with no rise in off-site radiation, and Iranian state TV confirmed the death of Saeed Jalili. Israeli and US officials say Supreme Leader Mojtaba Khamenei was targeted; Trump rates the odds that he was killed at ‘50-50, maybe 70-30’, which is unconfirmed. Iran has fired missiles and drones at Israel and at targets in Saudi Arabia, the UAE, Qatar, Kuwait and Jordan: Saudi Arabia intercepted five ballistic missiles aimed at Al-Kharj, drones hit the US embassies in Riyadh and Baghdad, and IRGC claims against Bahrain and Oman are unverified. Interception debris killed an Indian national in Dubai, and the IRGC says tankers may not dock at Gulf terminals from 13:30 GMT on 2 January. Trump says the campaign is ‘not finished by a long shot’ and threatens Iran's power plants if Gulf energy sites are hit; Saudi Arabia wants Qatar-Pakistan mediation back and Iran has asked for an emergency UN Security Council meeting. For Indian defence the direct channels are air and missile defence (BEL, BDL, Astra Microwave, Data Patterns, Apollo Micro), counter-drone (Zen, Paras, ideaForge), munitions (Solar, Premier, Bharat Forge) and maritime security (Mazagon, GRSE, Cochin); BEL, BDL and DCX carry Israel-linked supply-chain risk, and the domestic pipeline (QRSAM, Tejas Mk1A, DAC clearances) does not depend on the war's path.",
+     tickers:["BEL","BDL","MAZDOCK","GRSE","SOLARINDS","ZENTEC"]},
+    {id:112,impact:"OIL SHOCK",score:8,region:"Commodities",color:A.orange,date:"2 Jan 2027",hot:true,
+     title:"Oil Reprices for War: Brent $90, WTI Up 8% Over the Weekend, $100 in Play",
+     detail:"Brent settled at $90.33 on 31 December, up 7.1% on the day and about 48% over 2026, its biggest annual gain since 2021, and WTI rose nearly 8% in weekend trading on IG after the strikes. Phillip Nova and Eurasia Group see $100 as possible when futures reopen, Sparta says the scale of Iran's retaliation will decide the move, Kpler warns that further attacks would lift shipping risk premiums and freight, and Gulf supplies, though back near pre-war levels, sit on global inventories that have not recovered. The IRGC's ban on tankers docking at Gulf terminals and Trump's threat against Iran's power plants if energy sites are hit make Gulf infrastructure the swing factor. For India, dearer crude widens the import bill, pressures the rupee and complicates an inflation outlook with CPI at 6.17% and the repo rate at 6.00%, a headwind for broad-market multiples. Defence demand is capex and policy driven and largely insensitive to oil and rates, which is why the sector held up on the first day of the war in March 2026.",
+     tickers:["SECTOR"]},
+    {id:111,impact:"TANKER WAR",score:6,region:"Middle East",color:A.orange,date:"31 Dec 2026",hot:false,
+     title:"Before the Strikes: Mine Claims, a Tanker War and an Unanswered US Offer",
+     detail:"The days before the escalation set it up. On 31 December Trump said no new strike was imminent but that Iran was misbehaving, and Brent jumped more than 5% on reports of renewed strikes; Iranian forces claimed that tankers caught fire after hitting their mines in Hormuz (unverified); and a US offer of direct talks, sent by Vice President JD Vance and co-signed by Treasury Secretary Scott Bessent, went unanswered as Tehran restated seven conditions (including an end to the fighting and the naval blockade, oil-sanctions relief and frozen assets). December was the most damaging month for shipping since the war began: a drone strike on the MV Ocean Freedom on 28 December killed Indian seafarer Tudar Bellarmine Fernando (India's MEA condemned it), and IMO figures put attacks on merchant ships across the region at 187, with 33 seafarer deaths.",
      tickers:["MAZDOCK","GRSE","COCHINSHIP","BEL","BDL"]},
     {id:1,impact:"BULLISH",score:10,region:"Europe",color:A.green,date:"21 Apr 2026",hot:true,
      title:"Rajnath Singh in Germany — €5B Submarine Deal on Table with TKMS–MDL",
@@ -1184,9 +1413,10 @@ function GeoView({geoCards,geoAiStatus}){
 
   return(
     <div style={{padding:"24px 28px"}}>
+      <IranTracker/>
       <div style={{background:"linear-gradient(90deg,rgba(255,69,58,0.1),transparent)",borderRadius:14,padding:"14px 20px",border:"1px solid rgba(255,69,58,0.25)",marginBottom:18,display:"flex",gap:12,alignItems:"center"}}>
         <Flame size={15} color={A.red}/>
-        <p style={{fontSize:13,color:A.t2}}><span style={{color:A.t1,fontWeight:600}}>4 simultaneous active conflicts</span> as of 1 Jan 2027, US-Iran war (Washington is weighing new strikes while Tehran calls regional talks for 3 January; the tanker war has carried into 2027, a drone strike near Hormuz killed an Indian seafarer on 28 December and Brent ended 2026 near $90), Russia-Ukraine Year 5 (short holiday truces, no durable peace), Israel-Hezbollah (Lebanon front reignited while Gaza holds a fragile ceasefire), South China Sea escalation. Global military spending at $2.65 trillion and growing at 8.6% CAGR. India sits at the intersection of every major flashpoint.</p>
+        <p style={{fontSize:13,color:A.t2}}><span style={{color:A.t1,fontWeight:600}}>4 simultaneous active conflicts</span> as of 2 Jan 2027, US-Iran war (the US and Israel resumed major strikes late on 1 January and Iran is firing at Israel and at targets across the Gulf, Jordan and Iraq; Brent settled at $90.33 on 31 December and WTI rose about 8% in weekend trading), Russia-Ukraine Year 5 (short holiday truces, no durable peace), Israel-Hezbollah (Lebanon front reignited while Gaza holds a fragile ceasefire), South China Sea escalation. Global military spending at $2.65 trillion and growing at 8.6% CAGR. India sits at the intersection of every major flashpoint.</p>
       </div>
       {liveGeo.length>0&&(
         <div style={{background:A.card,borderRadius:14,padding:"14px 18px",border:"1px solid rgba(48,209,88,0.2)",marginBottom:16}}>
@@ -1206,7 +1436,7 @@ function GeoView({geoCards,geoAiStatus}){
           </div>
         </div>
       )}
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+      <div className="geo-card-grid" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
         {(geoCards||[...GEO_STATIC].sort((a,b)=>geoTime(b)-geoTime(a))).map(e=>(<div key={e.id} style={{background:A.card,border:"1px solid "+(e.hot?"rgba(255,69,58,0.3)":A.sepLight),borderRadius:16,padding:22,position:"relative",overflow:"hidden"}}>
           <div style={{position:"absolute",top:0,left:0,right:0,height:2,background:"linear-gradient(90deg,"+e.color+",transparent)"}}/>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12}}>
@@ -1253,8 +1483,10 @@ function DrillView({stocks}){
     ret:(()=>{const v=sec.keys.map(k=>stocks.find(s=>s.ticker===k)?.ret||0);return v.reduce((a,x)=>a+x,0)/v.length;})()
   }));
   const sorted=[...DRILL_SECTORS].sort((a,b)=>b.val-a.val);
+  const iexp=iranExposure(stocks.map(s=>({t:s.ticker,v:s.mktVal})));
   return(
     <div className="drill-layout" style={{padding:"24px 28px",display:"grid",gridTemplateColumns:"320px 1fr",gap:20}}>
+      <div style={{display:"flex",flexDirection:"column",gap:16,height:"fit-content"}}>
       <div style={{background:A.card,borderRadius:16,padding:22,border:`1px solid ${A.sepLight}`,height:"fit-content"}}>
         <p style={{fontSize:13,fontWeight:600,color:A.t1,marginBottom:18}}>Sector Allocation</p>
         {sorted.map(sec=>{
@@ -1293,6 +1525,15 @@ function DrillView({stocks}){
           );
         })}
       </div>
+      <div style={{background:A.card,borderRadius:16,padding:20,border:"1px solid rgba(255,69,58,0.3)"}}>
+        <p style={{fontSize:13,fontWeight:600,color:A.t1,marginBottom:4}}>US-Iran Transmission</p>
+        <p style={{fontSize:11,color:A.t4,lineHeight:1.5,marginBottom:12}}>Share of portfolio value by the channel through which the 2 Jan escalation reaches each company. {iexp.dir.toFixed(0)}% is direct; {iexp.isr.toFixed(0)}% is Israel-linked (BEL, BDL, DCX).</p>
+        {["AD","DR","MU","NV","LC","SC"].filter(k=>iexp.by[k]>0).map(k=>(<div key={k} style={{marginBottom:9}}>
+          <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}><span style={{fontSize:11.5,color:A.t2}}>{IRAN_CH[k].l}</span><span style={{fontSize:11.5,color:A.t1,fontWeight:600}}>{iexp.by[k].toFixed(1)}%</span></div>
+          <div style={{height:4,background:A.card2,borderRadius:2}}><div style={{width:iexp.by[k]+"%",height:"100%",background:IRAN_CH[k].c,borderRadius:2}}/></div>
+        </div>))}
+      </div>
+      </div>
       <div className="drill-stock-grid" style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,alignContent:"start"}}>
         {stocks.map(s=>(
           <div key={s.ticker} style={{background:A.card,borderRadius:14,border:`1px solid ${A.sepLight}`,padding:16}}>
@@ -1304,7 +1545,8 @@ function DrillView({stocks}){
               </div>
             </div>
             <p style={{color:A.t1,fontSize:15,fontWeight:700,marginBottom:2}}>{money(s.px)}</p>
-            <p style={{color:A.t4,fontSize:10,marginBottom:12}}>{s.sub}</p>
+            <p style={{color:A.t4,fontSize:10,marginBottom:6}}>{s.sub}</p>
+            <div style={{marginBottom:10}} title={IRAN_LENS[s.ticker]?.n}><LensChip ticker={s.ticker} compact/></div>
             <div style={{display:"flex",justifyContent:"space-between",marginBottom:10}}>
               {[["P/E",s.pe==null?"NM":s.pe+"x"],["Cap",crFmt(s.mc)],["Ret",pct(s.ret)]].map(([l,v])=>(
                 <div key={l}>
@@ -1559,7 +1801,7 @@ export default function BrahmosCapital(){
           <KpiCard label="PORTFOLIO STOCKS"   value="25"            sub="9 core + 16 extended positions" positive={null}/>
         </div>}
         <div ref={scrollRef} style={{flex:1,overflowY:"auto"}}>
-          {tab==="portfolio"&&<PortfolioView onAskAI={()=>setTab("ai")} stocks={stocks} histData={histData} histStatus={histStatus} signals={liveSignals} aiStatus={aiStatus}/>}
+          {tab==="portfolio"&&<PortfolioView onAskAI={()=>setTab("ai")} onOpenGeo={()=>setTab("geo")} stocks={stocks} histData={histData} histStatus={histStatus} signals={liveSignals} aiStatus={aiStatus}/>}
           {tab==="geo"      &&<GeoView geoCards={aiGeoCards} geoAiStatus={geoAiStatus}/>}
           {tab==="drill"    &&<DrillView stocks={stocks}/>}
           {tab==="screener" &&<ScreenerView stocks={stocks}/>}

@@ -39,6 +39,8 @@ const FEEDS = [
   { url: "https://news.google.com/rss/search?q=Nifty+India+defence+HAL+BEL+BDL+NSE+when:14d&hl=en-IN&gl=IN&ceid=IN:en", cat: "MARKET", source: "Google News" },
   { url: "https://news.google.com/rss/search?q=india+defence+export+BrahMos+Tejas+Akash+when:14d&hl=en-IN&gl=IN&ceid=IN:en", cat: "EXPORTS", source: "Google News" },
   { url: "https://news.google.com/rss/search?q=iran+hormuz+oil+war+india+when:14d&hl=en-IN&gl=IN&ceid=IN:en", cat: "GEOPO", source: "Google News" },
+  { url: "https://news.google.com/rss/search?q=iran+strikes+israel+us+when:3d&hl=en-IN&gl=IN&ceid=IN:en", cat: "GEOPO", source: "Google News" },
+  { url: "https://news.google.com/rss/search?q=brent+crude+oil+iran+when:3d&hl=en-IN&gl=IN&ceid=IN:en", cat: "MARKET", source: "Google News" },
   { url: "https://news.google.com/rss/search?q=ukraine+war+nato+rearmament+when:14d&hl=en-IN&gl=IN&ceid=IN:en", cat: "GEOPO", source: "Google News" },
   { url: "https://news.google.com/rss/search?q=Rajnath+Singh+Germany+defence+when:14d&hl=en-IN&gl=IN&ceid=IN:en", cat: "POLICY", source: "Google News" },
 ];
@@ -147,8 +149,12 @@ function isDefenceRelevant(text) {
   ];
 
   // Geopolitical terms relevant to Indian defence stocks
+  // The US-Iran war is the platform's lead theme: headlines on the strikes, Iran's retaliation, Hormuz
+  // and war-driven oil moves pass even without an India-defence keyword.
   const GEO = ["iran war","strait of hormuz","ukraine war","taiwan strait",
-                "nato rearm","india defence export","brahmos export","tejas export"];
+                "nato rearm","india defence export","brahmos export","tejas export",
+                "strikes on iran","strike on iran","iran strike","iranian missile","iranian drone","irgc","khamenei",
+                "tehran","us-iran","israel-iran","iran retaliat","hormuz","epic fury","oil prices iran","brent crude"];
 
   const hasTicker = TICKERS.some(k => lower.includes(k));
   const hasIndiaDefence = INDIA_DEFENCE.some(k => lower.includes(k));
@@ -256,7 +262,8 @@ export default async function handler(req) {
         date: formatDate(item.pubDate),
         rawDate: item.pubDate ? new Date(item.pubDate).getTime() : 0,
         cat: finalCat,
-        impact: finalCat === "GEOPO" ? "BULLISH" : finalCat === "ORDER" ? "BULLISH" : "MIXED",
+        // War headlines cut both ways for this portfolio (defence demand vs oil, rupee and risk-off), so GEOPO is MIXED.
+        impact: finalCat === "ORDER" ? "BULLISH" : "MIXED",
         hot: false,
         tickers: getTickersFromText(combined),
         headline: item.title,
